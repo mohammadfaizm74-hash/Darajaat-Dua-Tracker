@@ -48,21 +48,20 @@ export function NamePicker({ category, value, onChange }: Props) {
           : "text-[#161616] hover:bg-[#F7F7F5]",
       )}
     >
-      <span className="w-6 text-[11px] tabular-nums opacity-60">{n.id}</span>
       <span className="flex-1 min-w-0">
         <span className="block font-editorial text-base font-medium leading-tight">{n.transliteration}</span>
         <span className={cn("block text-xs truncate mt-0.5", value === n.id ? "text-white/80" : "text-[#6B6B6B]")}>
           {n.meaning}
         </span>
       </span>
-      <span className="font-arabic text-xl" dir="rtl">{n.arabic}</span>
+      <span className="font-arabic text-xl shrink-0" dir="rtl">{n.arabic}</span>
     </button>
   );
 
   return (
     <div>
       {selected && !open ? (
-        <div className="flex items-center gap-4 rounded-[4px] bg-[#F7F7F5] px-4 py-4">
+        <div className="flex items-center gap-4 rounded-[4px] bg-[#F7F7F5] px-4 py-3">
           <span className="font-arabic text-2xl text-[#161616]" dir="rtl">{selected.arabic}</span>
           <span className="flex-1 min-w-0">
             <span className="block font-editorial text-lg font-medium leading-tight text-[#161616]">{selected.transliteration}</span>
@@ -98,7 +97,7 @@ export function NamePicker({ category, value, onChange }: Props) {
                   key={id}
                   onClick={() => onChange(id)}
                   data-testid={`button-suggest-name-${id}`}
-                  className="flex items-center gap-2 rounded-[4px] bg-[#F7F7F5] px-3 py-2 text-sm text-[#161616] hover:bg-[#EAEAE6] transition-colors"
+                  className="flex items-center gap-2 rounded-[4px] bg-[#F7F7F5] px-3 py-1.5 text-sm text-[#161616] hover:bg-[#EAEAE6] transition-colors"
                 >
                   <span className="font-arabic text-base">{n.arabic}</span>
                   <span className="font-editorial font-medium">{n.transliteration}</span>
@@ -112,7 +111,7 @@ export function NamePicker({ category, value, onChange }: Props) {
             className="text-sm text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
             data-testid="button-browse-names"
           >
-            Browse all Names
+            Browse all 99 Names
           </button>
         </div>
       ) : (
@@ -122,7 +121,7 @@ export function NamePicker({ category, value, onChange }: Props) {
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search by name, meaning or number"
+              placeholder="Search by Arabic, transliteration or meaning"
               className="flex-1 bg-transparent outline-none text-sm py-2 text-[#161616] placeholder:text-[#6B6B6B]"
               data-testid="input-search-names"
             />

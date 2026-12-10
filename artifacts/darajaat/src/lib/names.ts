@@ -70,7 +70,7 @@ const RAW: [string, string, string][] = [
   ["الْحَيُّ", "Al-Hayy", "The Ever-Living"],
   ["الْقَيُّومُ", "Al-Qayyum", "The Self-Subsisting Sustainer"],
   ["الْوَاجِدُ", "Al-Wajid", "The Finder"],
-  ["الْمَاجِدُ", "Al-Majid", "The Noble"],
+  ["الْمَاجِدُ", "Al-Maajid", "The Noble"],
   ["الْوَاحِدُ", "Al-Wahid", "The One"],
   ["الْأَحَدُ", "Al-Ahad", "The Unique"],
   ["الصَّمَدُ", "As-Samad", "The Eternal Refuge"],
