@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Darajaat"
+description = "A mobile-first Ramadan dua tracker with a priority-sized tile board, searchable 99 Names of Allah picker, full-screen Dua Session flashcard mode, and a Barakah list for answered duas. Stores all data locally on the user's device."
+version = "1.0.0"
+id = "artifacts/darajaat"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22071
+
+[services.development]
+run = "pnpm --filter @workspace/darajaat run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/darajaat", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/darajaat/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22071"
+BASE_PATH = "/"
