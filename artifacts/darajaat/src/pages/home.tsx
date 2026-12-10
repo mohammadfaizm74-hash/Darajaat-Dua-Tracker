@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { AnimatePresence } from "framer-motion";
 import { Plus } from "lucide-react";
-import { byPriority, getAppNow, PRESET_CATEGORIES, tileSize, useStore } from "@/lib/store";
+import { byPriority, getAppNow, PRESET_CATEGORIES, tileSize, useStore, type Dua } from "@/lib/store";
 import { DuaTile } from "@/components/dua-tile";
 import { DuaEditor } from "@/components/dua-editor";
+import { AnswerSheet } from "@/components/answer-sheet";
 import { DeviceFooter } from "@/components/device-footer";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,7 @@ export default function Home({ editor }: { editor?: "new" | string }) {
   const { duas, customCategories, dayOffset } = useStore();
   const [, navigate] = useLocation();
   const [filter, setFilter] = useState("All");
+  const [answering, setAnswering] = useState<Dua | null>(null);
 
   const appNow = getAppNow(dayOffset);
   const ranked = useMemo(() => byPriority(duas, appNow), [duas, appNow]);
@@ -48,7 +50,7 @@ export default function Home({ editor }: { editor?: "new" | string }) {
             data-testid="link-barakah"
             className="text-sm text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B] transition-colors"
           >
-            Barakah list ({answeredCount})
+            Barakah ({answeredCount})
           </Link>
         </div>
       </header>
@@ -104,6 +106,7 @@ export default function Home({ editor }: { editor?: "new" | string }) {
                 size={tileSize(r.score)}
                 now={appNow}
                 onOpen={() => navigate(`/dua/${r.dua.id}/edit`)}
+                onMarkAnswered={() => setAnswering(r.dua)}
               />
             ))}
           </div>
@@ -124,6 +127,12 @@ export default function Home({ editor }: { editor?: "new" | string }) {
       <AnimatePresence>
         {editor && (editor === "new" || editing) && (
           <DuaEditor key={editor} dua={editing} onClose={() => navigate("/")} />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {answering && (
+          <AnswerSheet key={answering.id} dua={answering} onClose={() => setAnswering(null)} />
         )}
       </AnimatePresence>
     </div>

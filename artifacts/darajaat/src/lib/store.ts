@@ -15,6 +15,7 @@ export interface Dua {
   lastMadeAt?: string | null;
   status: Status;
   answeredNote?: string;
+  answeredAt?: string;
 }
 
 export const PRESET_CATEGORIES = ["Myself", "Family", "Ummah", "Rizq", "Health", "Forgiveness", "Akhirah"];
@@ -68,8 +69,8 @@ function seed(): Dua[] {
     s({ text: "Forgive me for what I hid from people and could never hide from You.", category: "Forgiveness", allahNameId: 82, importance: "normal", lastMadeAt: iso(-6), status: "active", created: 14 }),
     s({ text: "Bring warmth back between my brother and me before Eid.", category: "Family", allahNameId: 47, importance: "normal", lastMadeAt: iso(0), status: "active", created: 5 }),
     s({ text: "Protect the people of Gaza, feed the hungry and shelter the displaced.", category: "Ummah", allahNameId: 100, importance: "normal", lastMadeAt: null, status: "active", created: 1 }),
-    s({ text: "Let me finish the whole Qur'an this month with understanding, not just recitation.", category: "Myself", allahNameId: 94, importance: "normal", lastMadeAt: iso(-3), status: "answered", answeredNote: "Completed on the 27th night, after Fajr. The tafsir circle at the masjid carried me through.", created: 20 }),
-    s({ text: "Ease my sister's exams.", category: "Family", allahNameId: 30, importance: "high", lastMadeAt: iso(-7), status: "answered", answeredNote: "", created: 18 }),
+    s({ text: "Let me finish the whole Qur'an this month with understanding, not just recitation.", category: "Myself", allahNameId: 94, importance: "normal", lastMadeAt: iso(-3), status: "answered", answeredNote: "Completed on the 27th night, after Fajr. The tafsir circle at the masjid carried me through.", answeredAt: iso(-2), created: 20 }),
+    s({ text: "Ease my sister's exams.", category: "Family", allahNameId: 30, importance: "high", lastMadeAt: iso(-7), status: "answered", answeredNote: "", answeredAt: iso(-5), created: 18 }),
   ];
 }
 
@@ -144,7 +145,11 @@ export const actions = {
     actions.update(id, { lastMadeAt: new Date(getAppNow()).toISOString() });
   },
   answer(id: string, note?: string) {
-    actions.update(id, { status: "answered", answeredNote: note ?? "" });
+    actions.update(id, {
+      status: "answered",
+      answeredNote: note ?? "",
+      answeredAt: new Date(getAppNow()).toISOString(),
+    });
   },
   reactivate(id: string) {
     actions.update(id, { status: "active" });

@@ -29,11 +29,13 @@ export function DuaTile({
   size,
   now,
   onOpen,
+  onMarkAnswered,
 }: {
   dua: Dua;
   size: TileSize;
   now: number;
   onOpen: () => void;
+  onMarkAnswered: () => void;
 }) {
   const palette = categoryPalette(dua.category);
   const name = getName(dua.allahNameId);
@@ -46,14 +48,22 @@ export function DuaTile({
   const compactMeta = deadlineNote ?? madeNote;
 
   return (
-    <motion.button
+    <motion.div
       layout
       transition={{ layout: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
+      role="button"
+      tabIndex={0}
       onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
       data-testid={`card-dua-${dua.id}`}
       className={cn(
         SPAN[size],
-        "text-left rounded-[4px] overflow-hidden flex flex-col justify-between cursor-pointer transition-[background-color,opacity] duration-200 hover:opacity-95 active:opacity-90",
+        "text-left rounded-[4px] overflow-hidden flex flex-col justify-between cursor-pointer transition-[background-color,opacity] duration-200 hover:opacity-95",
         featured || size === "L" ? "p-6" : "p-4",
       )}
       style={{ backgroundColor: palette.bg, color: palette.text }}
@@ -83,23 +93,34 @@ export function DuaTile({
         {dua.text}
       </motion.p>
 
-      {size === "S" ? (
-        compactMeta ? (
-          <motion.p layout="position" className="text-[11px] font-medium tracking-[0.02em] truncate">
-            {compactMeta}
-          </motion.p>
+      <motion.div
+        layout="position"
+        className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[11px] font-medium tracking-[0.02em]"
+      >
+        {size === "S" ? (
+          compactMeta ? <span className="truncate">{compactMeta}</span> : <span />
+        ) : metaParts.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {metaParts.map((part) => (
+              <span key={part}>{part}</span>
+            ))}
+          </div>
         ) : (
           <span />
-        )
-      ) : metaParts.length > 0 ? (
-        <motion.div layout="position" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium tracking-[0.02em]">
-          {metaParts.map((part) => (
-            <span key={part}>{part}</span>
-          ))}
-        </motion.div>
-      ) : (
-        <span />
-      )}
-    </motion.button>
+        )}
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onMarkAnswered();
+          }}
+          className="underline underline-offset-4 hover:opacity-80 shrink-0"
+          data-testid={`button-tile-answer-${dua.id}`}
+        >
+          Mark as answered
+        </button>
+      </motion.div>
+    </motion.div>
   );
 }

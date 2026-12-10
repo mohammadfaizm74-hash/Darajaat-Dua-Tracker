@@ -1,110 +1,98 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
-import { actions, categoryPalette, useStore, type Dua } from "@/lib/store";
-import { getName } from "@/lib/names";
+import { actions, useStore, type Dua } from "@/lib/store";
 import { DeviceFooter } from "@/components/device-footer";
 
-function AnsweredCard({ dua, i }: { dua: Dua; i: number }) {
+function formatAnsweredDate(dua: Dua): string {
+  const raw = dua.answeredAt || dua.lastMadeAt || dua.createdAt;
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function AnsweredRow({ dua }: { dua: Dua }) {
   const [editing, setEditing] = useState(false);
   const [note, setNote] = useState(dua.answeredNote ?? "");
   const [confirm, setConfirm] = useState(false);
-  const palette = categoryPalette(dua.category);
-  const name = getName(dua.allahNameId);
 
   return (
-    <motion.article
+    <motion.li
       layout
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25, delay: i * 0.04 }}
-      className="rounded-[4px] p-6"
-      style={{ backgroundColor: palette.bg, color: palette.text }}
+      transition={{ duration: 0.2 }}
+      className="py-6"
       data-testid={`card-answered-${dua.id}`}
     >
-      <div className="flex items-start justify-between gap-4">
-        <span className="text-[11px] font-medium uppercase tracking-[0.1em] pt-1">
-          {dua.category}
-        </span>
-        {name && (
-          <span className="font-arabic text-xl" dir="rtl">
-            {name.arabic}
-          </span>
-        )}
-      </div>
-
-      <p className="font-editorial text-xl md:text-2xl font-medium leading-[1.35] mt-2">
-        {dua.text}
-      </p>
-
-      <div className="mt-6 pt-4 border-t border-current/25">
-        <p className="text-[11px] font-medium uppercase tracking-[0.1em] mb-2">
-          How Allah answered it
+      <div className="flex items-baseline justify-between gap-6">
+        <p className="font-editorial text-xl md:text-2xl font-medium leading-[1.35] text-[#161616]">
+          {dua.text}
         </p>
-        {editing ? (
-          <div>
-            <textarea
-              autoFocus
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              rows={3}
-              className="w-full resize-none bg-transparent border border-current/35 rounded-[4px] p-3 outline-none font-editorial italic text-base placeholder:opacity-75"
-              placeholder="Write it down so you remember..."
-              data-testid={`input-note-${dua.id}`}
-            />
-            <div className="flex items-center gap-4 mt-3">
-              <button
-                onClick={() => {
-                  actions.update(dua.id, { answeredNote: note.trim() });
-                  setEditing(false);
-                }}
-                className="rounded-[4px] bg-[#161616] text-white px-4 py-2 text-xs font-medium uppercase tracking-[0.08em]"
-                data-testid={`button-save-note-${dua.id}`}
-              >
-                Save
-              </button>
-              <button
-                onClick={() => {
-                  setNote(dua.answeredNote ?? "");
-                  setEditing(false);
-                }}
-                className="text-xs underline underline-offset-4"
-                data-testid={`button-cancel-note-${dua.id}`}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            onClick={() => setEditing(true)}
-            className="w-full text-left font-editorial italic text-base leading-relaxed"
-            data-testid={`text-note-${dua.id}`}
-          >
-            {dua.answeredNote ? (
-              dua.answeredNote
-            ) : (
-              <span className="underline underline-offset-4">
-                Add a note on how it was answered
-              </span>
-            )}
-          </button>
-        )}
+        <span className="text-xs tabular-nums text-[#6B6B6B] shrink-0" data-testid={`text-date-${dua.id}`}>
+          {formatAnsweredDate(dua)}
+        </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 mt-6 text-xs">
+      {editing ? (
+        <div className="mt-3">
+          <textarea
+            autoFocus
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+            className="w-full resize-none bg-white border border-[#D4D4D4] focus:border-[#161616] rounded-[4px] p-3 outline-none text-sm text-[#161616] placeholder:text-[#6B6B6B]"
+            placeholder="How was it answered?"
+            data-testid={`input-note-${dua.id}`}
+          />
+          <div className="flex items-center gap-4 mt-3">
+            <button
+              type="button"
+              onClick={() => {
+                actions.update(dua.id, { answeredNote: note.trim() });
+                setEditing(false);
+              }}
+              className="rounded-[4px] bg-[#161616] text-white px-4 py-2 text-xs font-medium uppercase tracking-[0.08em]"
+              data-testid={`button-save-note-${dua.id}`}
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setNote(dua.answeredNote ?? "");
+                setEditing(false);
+              }}
+              className="text-xs text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616]"
+              data-testid={`button-cancel-note-${dua.id}`}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : dua.answeredNote ? (
+        <p className="mt-2 text-sm leading-relaxed text-[#6B6B6B]" data-testid={`text-note-${dua.id}`}>
+          {dua.answeredNote}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-6 mt-4 text-xs text-[#6B6B6B]">
         {confirm ? (
           <>
-            <span className="font-medium mr-auto">Delete this dua? This can&apos;t be undone.</span>
+            <span className="font-medium text-[#161616] mr-auto">
+              Delete this dua? This can&apos;t be undone.
+            </span>
             <button
+              type="button"
               onClick={() => setConfirm(false)}
-              className="underline underline-offset-4"
+              className="underline underline-offset-4 hover:text-[#161616]"
               data-testid={`button-cancel-delete-${dua.id}`}
             >
               Cancel
             </button>
             <button
+              type="button"
               onClick={() => actions.remove(dua.id)}
               className="rounded-[4px] bg-[#161616] text-white px-3 py-1.5 text-xs font-medium uppercase tracking-[0.08em]"
               data-testid={`button-confirm-delete-${dua.id}`}
@@ -115,22 +103,25 @@ function AnsweredCard({ dua, i }: { dua: Dua; i: number }) {
         ) : (
           <>
             <button
-              onClick={() => setEditing(true)}
-              className="underline underline-offset-4"
-              data-testid={`button-edit-note-${dua.id}`}
-            >
-              Edit note
-            </button>
-            <button
+              type="button"
               onClick={() => actions.reactivate(dua.id)}
-              className="underline underline-offset-4"
+              className="text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
               data-testid={`button-reactivate-${dua.id}`}
             >
-              Back to active
+              Undo
             </button>
             <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="underline underline-offset-4 hover:text-[#161616]"
+              data-testid={`button-edit-note-${dua.id}`}
+            >
+              {dua.answeredNote ? "Edit note" : "Add note"}
+            </button>
+            <button
+              type="button"
               onClick={() => setConfirm(true)}
-              className="ml-auto underline underline-offset-4"
+              className="ml-auto underline underline-offset-4 hover:text-[#C23B20]"
               data-testid={`button-delete-${dua.id}`}
             >
               Delete
@@ -138,13 +129,19 @@ function AnsweredCard({ dua, i }: { dua: Dua; i: number }) {
           </>
         )}
       </div>
-    </motion.article>
+    </motion.li>
   );
 }
 
 export default function Barakah() {
   const { duas } = useStore();
-  const answered = duas.filter((d) => d.status === "answered");
+  const answered = duas
+    .filter((d) => d.status === "answered")
+    .sort(
+      (a, b) =>
+        new Date(b.answeredAt || b.lastMadeAt || b.createdAt).getTime() -
+        new Date(a.answeredAt || a.lastMadeAt || a.createdAt).getTime(),
+    );
 
   return (
     <div className="max-w-2xl mx-auto px-4 md:px-8 bg-white min-h-dvh">
@@ -166,30 +163,33 @@ export default function Barakah() {
               الْحَمْدُ لِلَّهِ
             </span>
           </div>
-          <p className="font-editorial italic text-lg text-[#6B6B6B] mt-4 max-w-md leading-relaxed">
+          <p className="mt-4 text-xs font-medium uppercase tracking-[0.08em] text-[#161616]" data-testid="text-answered-count">
+            {answered.length} {answered.length === 1 ? "dua" : "duas"} answered
+          </p>
+          <p className="font-editorial italic text-base text-[#6B6B6B] mt-2 max-w-md leading-relaxed">
             Every answer here was once a whisper. Return to this page when the waiting feels long.
           </p>
         </div>
       </header>
 
-      <main className="mt-8">
+      <main className="mt-2">
         {answered.length === 0 ? (
-          <div className="py-16 px-6 border border-[#E5E5E5] rounded-[4px]" data-testid="status-empty-barakah">
+          <div className="py-16" data-testid="status-empty-barakah">
             <p className="font-editorial text-2xl font-medium text-[#161616]">
               Not yet written, not yet withheld.
             </p>
             <p className="text-sm text-[#6B6B6B] mt-2 max-w-sm">
-              When Allah answers a dua, open it on the board and mark it answered. It will rest here.
+              When Allah answers a dua, choose "Mark as answered" on any tile. It will rest here.
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
-            <AnimatePresence>
-              {answered.map((d, i) => (
-                <AnsweredCard key={d.id} dua={d} i={i} />
+          <ul className="divide-y divide-[#E5E5E5]">
+            <AnimatePresence initial={false}>
+              {answered.map((d) => (
+                <AnsweredRow key={d.id} dua={d} />
               ))}
             </AnimatePresence>
-          </div>
+          </ul>
         )}
       </main>
 
