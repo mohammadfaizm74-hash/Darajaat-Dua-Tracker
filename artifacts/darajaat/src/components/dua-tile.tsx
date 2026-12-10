@@ -47,7 +47,7 @@ export function DuaTile({
 
   return (
     <motion.button
-      layout="position"
+      layout
       transition={{ layout: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
       onClick={onOpen}
       data-testid={`card-dua-${dua.id}`}
@@ -58,7 +58,7 @@ export function DuaTile({
       )}
       style={{ backgroundColor: palette.bg, color: palette.text }}
     >
-      <div className="flex items-start justify-between gap-2 w-full">
+      <motion.div layout="position" className="flex items-start justify-between gap-2 w-full">
         <span className="text-[11px] font-medium uppercase tracking-[0.1em] pt-1">
           {dua.category}
         </span>
@@ -73,29 +73,30 @@ export function DuaTile({
             {name.arabic}
           </span>
         )}
-      </div>
+      </motion.div>
 
-      <p
+      <motion.p
+        layout="position"
         className={cn("font-editorial font-medium my-auto", TEXT_SCALE[size])}
         data-testid={`text-dua-${dua.id}`}
       >
         {dua.text}
-      </p>
+      </motion.p>
 
       {size === "S" ? (
         compactMeta ? (
-          <p className="text-[11px] font-medium tracking-[0.02em] truncate">
+          <motion.p layout="position" className="text-[11px] font-medium tracking-[0.02em] truncate">
             {compactMeta}
-          </p>
+          </motion.p>
         ) : (
           <span />
         )
       ) : metaParts.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium tracking-[0.02em]">
+        <motion.div layout="position" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium tracking-[0.02em]">
           {metaParts.map((part) => (
             <span key={part}>{part}</span>
           ))}
-        </div>
+        </motion.div>
       ) : (
         <span />
       )}
