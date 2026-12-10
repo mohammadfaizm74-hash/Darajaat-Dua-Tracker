@@ -19,6 +19,7 @@ export interface Dua {
 }
 
 export const PRESET_CATEGORIES = ["Myself", "Family", "Ummah", "Rizq", "Health", "Forgiveness", "Akhirah"];
+export const DEFAULT_RAMADAN_START = "2027-02-08";
 
 export interface CategoryPaletteEntry {
   bg: string;
@@ -52,6 +53,7 @@ const K_DUAS = "darajaat.duas";
 const K_CATS = "darajaat.categories";
 const K_SEEDED = "darajaat.seeded";
 const K_DAY_OFFSET = "darajaat.dayOffset";
+const K_RAMADAN_START = "darajaat.ramadanStart";
 
 const DAY = 86400000;
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString();
@@ -78,10 +80,22 @@ interface State {
   duas: Dua[];
   customCategories: string[];
   dayOffset: number;
+  ramadanStart: string;
+  loading: boolean;
+  error: string | null;
 }
 
 function load(): State {
-  if (typeof window === "undefined") return { duas: [], customCategories: [], dayOffset: 0 };
+  if (typeof window === "undefined") {
+    return {
+      duas: [],
+      customCategories: [],
+      dayOffset: 0,
+      ramadanStart: DEFAULT_RAMADAN_START,
+      loading: true,
+      error: null,
+    };
+  }
   try {
     if (!localStorage.getItem(K_SEEDED)) {
       const duas = seed();
@@ -89,25 +103,53 @@ function load(): State {
       localStorage.setItem(K_SEEDED, "1");
     }
     const rawOffset = Number(localStorage.getItem(K_DAY_OFFSET) || "0");
+    const savedRamadan = localStorage.getItem(K_RAMADAN_START);
+    const parsedDuas = JSON.parse(localStorage.getItem(K_DUAS) || "[]");
+    const parsedCats = JSON.parse(localStorage.getItem(K_CATS) || "[]");
+    if (!Array.isArray(parsedDuas) || !Array.isArray(parsedCats)) {
+      throw new Error("Stored data is corrupted.");
+    }
     return {
-      duas: JSON.parse(localStorage.getItem(K_DUAS) || "[]"),
-      customCategories: JSON.parse(localStorage.getItem(K_CATS) || "[]"),
+      duas: parsedDuas,
+      customCategories: parsedCats,
       dayOffset: Number.isFinite(rawOffset) ? rawOffset : 0,
+      ramadanStart: savedRamadan && /^\d{4}-\d{2}-\d{2}$/.test(savedRamadan) ? savedRamadan : DEFAULT_RAMADAN_START,
+      loading: false,
+      error: null,
     };
   } catch {
-    return { duas: [], customCategories: [], dayOffset: 0 };
+    return {
+      duas: [],
+      customCategories: [],
+      dayOffset: 0,
+      ramadanStart: DEFAULT_RAMADAN_START,
+      loading: false,
+      error: "Could not read your saved duas from browser storage. Check that local storage is enabled.",
+    };
   }
 }
 
 let state: State = load();
 const listeners = new Set<() => void>();
 
-function set(next: State) {
-  state = next;
-  localStorage.setItem(K_DUAS, JSON.stringify(state.duas));
-  localStorage.setItem(K_CATS, JSON.stringify(state.customCategories));
-  localStorage.setItem(K_DAY_OFFSET, String(state.dayOffset));
+function notify() {
   listeners.forEach((l) => l());
+}
+
+function set(next: State) {
+  try {
+    localStorage.setItem(K_DUAS, JSON.stringify(next.duas));
+    localStorage.setItem(K_CATS, JSON.stringify(next.customCategories));
+    localStorage.setItem(K_DAY_OFFSET, String(next.dayOffset));
+    localStorage.setItem(K_RAMADAN_START, next.ramadanStart);
+    state = { ...next, error: null };
+  } catch {
+    state = {
+      ...next,
+      error: "Changes could not be saved to browser storage. Your storage may be full or restricted.",
+    };
+  }
+  notify();
 }
 
 function subscribe(l: () => void) {
@@ -121,6 +163,24 @@ export function useStore() {
 
 export function getAppNow(dayOffset = state.dayOffset): number {
   return Date.now() + dayOffset * DAY;
+}
+
+export function exportDuasJson() {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    ramadanStart: state.ramadanStart,
+    customCategories: state.customCategories,
+    duas: state.duas,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `darajaat-duas-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export const actions = {
@@ -167,6 +227,21 @@ export const actions = {
   resetDay() {
     set({ ...state, dayOffset: 0 });
   },
+  setRamadanStart(date: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    set({ ...state, ramadanStart: date });
+  },
+  resetRamadanStart() {
+    set({ ...state, ramadanStart: DEFAULT_RAMADAN_START });
+  },
+  clearError() {
+    state = { ...state, error: null };
+    notify();
+  },
+  reload() {
+    state = load();
+    notify();
+  },
 };
 
 const IMPORTANCE_WEIGHT: Record<Importance, number> = { normal: 10, high: 20, urgent: 30 };
@@ -174,6 +249,14 @@ const IMPORTANCE_WEIGHT: Record<Importance, number> = { normal: 10, high: 20, ur
 export function daysUntil(date: string, now = getAppNow()): number {
   const end = new Date(date + "T23:59:59").getTime();
   return Math.floor((end - now) / DAY);
+}
+
+export function daysUntilStartOfDay(date: string, now = getAppNow()): number {
+  const d = new Date(now);
+  const todayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const [y, m, day] = date.split("-").map(Number);
+  const targetStart = new Date(y, m - 1, day).getTime();
+  return Math.round((targetStart - todayStart) / DAY);
 }
 
 export function daysSinceLastMade(d: Dua, now = getAppNow()): number {

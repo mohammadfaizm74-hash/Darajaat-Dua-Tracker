@@ -77,7 +77,7 @@ function AnsweredRow({ dua }: { dua: Dua }) {
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-6 mt-4 text-xs text-[#6B6B6B]">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 mt-2 text-xs text-[#6B6B6B]">
         {confirm ? (
           <>
             <span className="font-medium text-[#161616] mr-auto">
@@ -86,7 +86,7 @@ function AnsweredRow({ dua }: { dua: Dua }) {
             <button
               type="button"
               onClick={() => setConfirm(false)}
-              className="underline underline-offset-4 hover:text-[#161616]"
+              className="min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[#161616]"
               data-testid={`button-cancel-delete-${dua.id}`}
             >
               Cancel
@@ -94,7 +94,7 @@ function AnsweredRow({ dua }: { dua: Dua }) {
             <button
               type="button"
               onClick={() => actions.remove(dua.id)}
-              className="rounded-[4px] bg-[#161616] text-white px-3 py-1.5 text-xs font-medium uppercase tracking-[0.08em]"
+              className="min-h-[44px] rounded-[4px] bg-[#161616] text-white px-4 py-2 text-xs font-medium uppercase tracking-[0.08em]"
               data-testid={`button-confirm-delete-${dua.id}`}
             >
               Delete
@@ -105,7 +105,7 @@ function AnsweredRow({ dua }: { dua: Dua }) {
             <button
               type="button"
               onClick={() => actions.reactivate(dua.id)}
-              className="text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
+              className="min-h-[44px] inline-flex items-center text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
               data-testid={`button-reactivate-${dua.id}`}
             >
               Undo
@@ -113,7 +113,7 @@ function AnsweredRow({ dua }: { dua: Dua }) {
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="underline underline-offset-4 hover:text-[#161616]"
+              className="min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[#161616]"
               data-testid={`button-edit-note-${dua.id}`}
             >
               {dua.answeredNote ? "Edit note" : "Add note"}
@@ -121,7 +121,7 @@ function AnsweredRow({ dua }: { dua: Dua }) {
             <button
               type="button"
               onClick={() => setConfirm(true)}
-              className="ml-auto underline underline-offset-4 hover:text-[#C23B20]"
+              className="ml-auto min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[#C23B20]"
               data-testid={`button-delete-${dua.id}`}
             >
               Delete
@@ -148,7 +148,7 @@ export default function Barakah() {
       <header className="pt-8 md:pt-12 pb-8 border-b border-[#E5E5E5]">
         <Link
           href="/"
-          className="text-xs font-medium uppercase tracking-[0.08em] text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
+          className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
           data-testid="link-back-home"
         >
           Board

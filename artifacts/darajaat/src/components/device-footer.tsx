@@ -1,4 +1,4 @@
-import { actions, useStore } from "@/lib/store";
+import { actions, exportDuasJson, useStore } from "@/lib/store";
 
 export function DeviceFooter() {
   const { dayOffset } = useStore();
@@ -15,11 +15,19 @@ export function DeviceFooter() {
         Nothing is uploaded or shared. Everything is stored locally in your browser.
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#6B6B6B]">
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-[#6B6B6B]">
+        <button
+          type="button"
+          onClick={() => exportDuasJson()}
+          className="min-h-[44px] inline-flex items-center text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B] transition-colors"
+          data-testid="button-export-json"
+        >
+          Export JSON
+        </button>
         <button
           type="button"
           onClick={() => actions.skipDay()}
-          className="underline underline-offset-4 hover:text-[#161616] transition-colors"
+          className="min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[#161616] transition-colors"
           data-testid="button-skip-day"
         >
           Skip a day (demo){dayOffset > 0 ? ` (+${dayOffset}d)` : ""}
@@ -27,7 +35,7 @@ export function DeviceFooter() {
         <button
           type="button"
           onClick={() => actions.resetDay()}
-          className="underline underline-offset-4 hover:text-[#161616] transition-colors"
+          className="min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[#161616] transition-colors"
           data-testid="button-reset-day"
         >
           Reset to today

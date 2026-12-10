@@ -115,7 +115,7 @@ export function DuaTile({
             e.stopPropagation();
             onMarkAnswered();
           }}
-          className="underline underline-offset-4 hover:opacity-80 shrink-0"
+          className="min-h-[44px] -my-3 py-3 inline-flex items-center underline underline-offset-4 hover:opacity-80 focus-visible:outline-current shrink-0"
           data-testid={`button-tile-answer-${dua.id}`}
         >
           Mark as answered

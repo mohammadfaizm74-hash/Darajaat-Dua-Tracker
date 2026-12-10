@@ -39,10 +39,10 @@ export default function Session() {
       </div>
 
       {/* Minimal top bar */}
-      <div className="flex items-center justify-between px-4 md:px-8 py-4">
+      <div className="flex items-center justify-between px-4 md:px-8 py-3">
         <Link
           href="/"
-          className="p-2 -ml-2 text-[#161616] hover:text-[#6B6B6B] transition-colors"
+          className="min-w-[44px] min-h-[44px] -ml-2 inline-flex items-center justify-center text-[#161616] hover:text-[#6B6B6B] transition-colors"
           aria-label="Exit session"
           data-testid="link-exit-session"
         >
@@ -99,10 +99,11 @@ export default function Session() {
 
               <div className="mt-10 flex items-center gap-6">
                 <button
+                  type="button"
                   onClick={makeIt}
                   disabled={made.has(current.id)}
                   data-testid="button-made-dua"
-                  className="rounded-[4px] bg-[#161616] text-white px-6 py-4 text-xs font-medium uppercase tracking-[0.1em] hover:bg-[#2C2C2C] disabled:opacity-80 transition-colors inline-flex items-center justify-center gap-2"
+                  className="min-h-[48px] rounded-[4px] bg-[#161616] text-white px-6 py-4 text-xs font-medium uppercase tracking-[0.1em] hover:bg-[#2C2C2C] disabled:opacity-80 transition-colors inline-flex items-center justify-center gap-2"
                 >
                   {made.has(current.id) ? (
                     <>
@@ -113,8 +114,9 @@ export default function Session() {
                   )}
                 </button>
                 <button
+                  type="button"
                   onClick={skip}
-                  className="text-sm font-medium text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616] py-2 transition-colors"
+                  className="min-h-[44px] px-2 text-sm font-medium text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616] transition-colors"
                   data-testid="button-next-dua"
                 >
                   Skip

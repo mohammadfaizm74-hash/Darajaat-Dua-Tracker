@@ -42,7 +42,7 @@ export function NamePicker({ category, value, onChange }: Props) {
         setQ("");
       }}
       className={cn(
-        "w-full flex items-center gap-4 px-4 py-2 rounded-[4px] text-left transition-colors",
+        "w-full min-h-[44px] flex items-center gap-4 px-4 py-2 rounded-[4px] text-left transition-colors",
         value === n.id
           ? "bg-[#161616] text-white"
           : "text-[#161616] hover:bg-[#F7F7F5]",
@@ -70,7 +70,7 @@ export function NamePicker({ category, value, onChange }: Props) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="text-xs font-medium text-[#161616] underline underline-offset-4"
+            className="min-h-[44px] px-2 text-xs font-medium text-[#161616] underline underline-offset-4"
             data-testid="button-change-name"
           >
             Change
@@ -79,14 +79,14 @@ export function NamePicker({ category, value, onChange }: Props) {
             type="button"
             onClick={() => onChange(undefined)}
             aria-label="Remove Name"
-            className="p-1 text-[#6B6B6B] hover:text-[#161616]"
+            className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-[#6B6B6B] hover:text-[#161616]"
             data-testid="button-clear-name"
           >
             <X className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
       ) : !open ? (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
             {suggestedIds.map((id) => {
               const n = getName(id);
@@ -97,7 +97,7 @@ export function NamePicker({ category, value, onChange }: Props) {
                   key={id}
                   onClick={() => onChange(id)}
                   data-testid={`button-suggest-name-${id}`}
-                  className="flex items-center gap-2 rounded-[4px] bg-[#F7F7F5] px-3 py-1.5 text-sm text-[#161616] hover:bg-[#EAEAE6] transition-colors"
+                  className="min-h-[44px] flex items-center gap-2 rounded-[4px] bg-[#F7F7F5] px-3 py-1.5 text-sm text-[#161616] hover:bg-[#EAEAE6] transition-colors"
                 >
                   <span className="font-arabic text-base">{n.arabic}</span>
                   <span className="font-editorial font-medium">{n.transliteration}</span>
@@ -108,7 +108,7 @@ export function NamePicker({ category, value, onChange }: Props) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="text-sm text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
+            className="min-h-[44px] inline-flex items-center text-sm text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
             data-testid="button-browse-names"
           >
             Browse all 99 Names
@@ -116,19 +116,20 @@ export function NamePicker({ category, value, onChange }: Props) {
         </div>
       ) : (
         <div className="rounded-[4px] border border-[#D4D4D4] bg-white overflow-hidden">
-          <div className="flex items-center gap-2 px-4 py-2 border-b border-[#E5E5E5]">
+          <div className="flex items-center gap-2 px-4 py-1 border-b border-[#E5E5E5]">
             <input
               autoFocus
+              aria-label="Search 99 Names of Allah"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search by Arabic, transliteration or meaning"
-              className="flex-1 bg-transparent outline-none text-sm py-2 text-[#161616] placeholder:text-[#6B6B6B]"
+              className="flex-1 min-h-[44px] bg-transparent outline-none text-sm py-2 text-[#161616] placeholder:text-[#6B6B6B]"
               data-testid="input-search-names"
             />
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-xs font-medium text-[#161616] underline underline-offset-4"
+              className="min-h-[44px] px-2 text-xs font-medium text-[#161616] underline underline-offset-4"
               data-testid="button-close-names"
             >
               Close
