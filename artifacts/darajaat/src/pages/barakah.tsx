@@ -23,23 +23,23 @@ function AnsweredCard({ dua, i }: { dua: Dua; i: number }) {
       style={{ backgroundColor: palette.bg, color: palette.text }}
       data-testid={`card-answered-${dua.id}`}
     >
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="text-[11px] font-medium uppercase tracking-[0.1em] opacity-90">
+      <div className="flex items-start justify-between gap-4">
+        <span className="text-[11px] font-medium uppercase tracking-[0.1em] pt-1">
           {dua.category}
         </span>
         {name && (
-          <span className="font-arabic text-xl leading-none" dir="rtl">
+          <span className="font-arabic text-xl" dir="rtl">
             {name.arabic}
           </span>
         )}
       </div>
 
-      <p className="font-editorial text-xl md:text-2xl font-medium leading-[1.35] mt-4">
+      <p className="font-editorial text-xl md:text-2xl font-medium leading-[1.35] mt-2">
         {dua.text}
       </p>
 
-      <div className="mt-6 pt-4 border-t border-current/20">
-        <p className="text-[11px] font-medium uppercase tracking-[0.1em] opacity-80 mb-2">
+      <div className="mt-6 pt-4 border-t border-current/25">
+        <p className="text-[11px] font-medium uppercase tracking-[0.1em] mb-2">
           How Allah answered it
         </p>
         {editing ? (
@@ -49,7 +49,7 @@ function AnsweredCard({ dua, i }: { dua: Dua; i: number }) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={3}
-              className="w-full resize-none bg-transparent border border-current/30 rounded-[4px] p-3 outline-none font-editorial italic text-base placeholder:opacity-60"
+              className="w-full resize-none bg-transparent border border-current/35 rounded-[4px] p-3 outline-none font-editorial italic text-base placeholder:opacity-75"
               placeholder="Write it down so you remember..."
               data-testid={`input-note-${dua.id}`}
             />
@@ -69,7 +69,7 @@ function AnsweredCard({ dua, i }: { dua: Dua; i: number }) {
                   setNote(dua.answeredNote ?? "");
                   setEditing(false);
                 }}
-                className="text-xs underline underline-offset-4 opacity-85"
+                className="text-xs underline underline-offset-4"
                 data-testid={`button-cancel-note-${dua.id}`}
               >
                 Cancel
@@ -79,13 +79,13 @@ function AnsweredCard({ dua, i }: { dua: Dua; i: number }) {
         ) : (
           <button
             onClick={() => setEditing(true)}
-            className="w-full text-left font-editorial italic text-base leading-relaxed opacity-95"
+            className="w-full text-left font-editorial italic text-base leading-relaxed"
             data-testid={`text-note-${dua.id}`}
           >
             {dua.answeredNote ? (
               dua.answeredNote
             ) : (
-              <span className="opacity-70 underline underline-offset-4">
+              <span className="underline underline-offset-4">
                 Add a note on how it was answered
               </span>
             )}
@@ -93,16 +93,16 @@ function AnsweredCard({ dua, i }: { dua: Dua; i: number }) {
         )}
       </div>
 
-      <div className="flex items-center gap-6 mt-6 text-xs">
+      <div className="flex flex-wrap items-center gap-4 mt-6 text-xs">
         {confirm ? (
           <>
-            <span className="opacity-90 mr-auto">Delete permanently?</span>
+            <span className="font-medium mr-auto">Delete this dua? This can&apos;t be undone.</span>
             <button
               onClick={() => setConfirm(false)}
               className="underline underline-offset-4"
               data-testid={`button-cancel-delete-${dua.id}`}
             >
-              Keep
+              Cancel
             </button>
             <button
               onClick={() => actions.remove(dua.id)}
@@ -116,21 +116,21 @@ function AnsweredCard({ dua, i }: { dua: Dua; i: number }) {
           <>
             <button
               onClick={() => setEditing(true)}
-              className="underline underline-offset-4 opacity-90 hover:opacity-100"
+              className="underline underline-offset-4"
               data-testid={`button-edit-note-${dua.id}`}
             >
               Edit note
             </button>
             <button
               onClick={() => actions.reactivate(dua.id)}
-              className="underline underline-offset-4 opacity-90 hover:opacity-100"
+              className="underline underline-offset-4"
               data-testid={`button-reactivate-${dua.id}`}
             >
               Back to active
             </button>
             <button
               onClick={() => setConfirm(true)}
-              className="ml-auto underline underline-offset-4 opacity-90 hover:opacity-100"
+              className="ml-auto underline underline-offset-4"
               data-testid={`button-delete-${dua.id}`}
             >
               Delete
@@ -162,7 +162,7 @@ export default function Barakah() {
             <h1 className="font-editorial text-[40px] md:text-[52px] font-semibold text-[#161616] leading-none tracking-[-0.02em]">
               Barakah
             </h1>
-            <span className="font-arabic text-xl md:text-2xl text-[#6B6B6B] leading-none" dir="rtl">
+            <span className="font-arabic text-xl md:text-2xl text-[#6B6B6B]" dir="rtl">
               الْحَمْدُ لِلَّهِ
             </span>
           </div>

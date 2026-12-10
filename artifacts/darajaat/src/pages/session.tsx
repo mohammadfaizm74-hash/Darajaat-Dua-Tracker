@@ -77,7 +77,7 @@ export default function Session() {
 
               {name && (
                 <div className="mt-8" data-testid="text-session-name">
-                  <p className="font-arabic text-5xl md:text-6xl text-[#161616] leading-tight" dir="rtl">
+                  <p className="font-arabic text-5xl md:text-6xl text-[#161616]" dir="rtl">
                     {name.arabic}
                   </p>
                   <p className="font-editorial text-2xl font-medium text-[#161616] mt-2">

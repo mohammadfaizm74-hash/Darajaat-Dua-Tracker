@@ -50,6 +50,7 @@ export function categoryColor(cat: string): string {
 const K_DUAS = "darajaat.duas";
 const K_CATS = "darajaat.categories";
 const K_SEEDED = "darajaat.seeded";
+const K_DAY_OFFSET = "darajaat.dayOffset";
 
 const DAY = 86400000;
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString();
@@ -62,11 +63,11 @@ function seed(): Dua[] {
   };
   return [
     s({ text: "Ya Allah, accept my fasting, my qiyam and my sadaqah this Ramadan, and let me reach Laylatul Qadr with a soft heart.", category: "Akhirah", allahNameId: 85, importance: "urgent", deadline: isoDate(3), lastMadeAt: iso(-4), status: "active", created: 12 }),
-    s({ text: "Heal my mother completely, a healing that leaves no illness behind.", category: "Health", allahNameId: 63, importance: "high", deadline: isoDate(9), lastMadeAt: iso(-2), status: "active", created: 10 }),
+    s({ text: "Heal my mother completely, a healing that leaves no illness behind.", category: "Health", allahNameId: 101, importance: "high", deadline: isoDate(6), lastMadeAt: iso(-2), status: "active", created: 10 }),
     s({ text: "Open a door of halal rizq for me after this contract ends, and put barakah in whatever You give.", category: "Rizq", allahNameId: 17, importance: "high", lastMadeAt: iso(-1), status: "active", created: 8 }),
     s({ text: "Forgive me for what I hid from people and could never hide from You.", category: "Forgiveness", allahNameId: 82, importance: "normal", lastMadeAt: iso(-6), status: "active", created: 14 }),
     s({ text: "Bring warmth back between my brother and me before Eid.", category: "Family", allahNameId: 47, importance: "normal", lastMadeAt: iso(0), status: "active", created: 5 }),
-    s({ text: "Protect the people of Gaza, feed the hungry and shelter the displaced.", category: "Ummah", allahNameId: 5, importance: "normal", lastMadeAt: null, status: "active", created: 1 }),
+    s({ text: "Protect the people of Gaza, feed the hungry and shelter the displaced.", category: "Ummah", allahNameId: 100, importance: "normal", lastMadeAt: null, status: "active", created: 1 }),
     s({ text: "Let me finish the whole Qur'an this month with understanding, not just recitation.", category: "Myself", allahNameId: 94, importance: "normal", lastMadeAt: iso(-3), status: "answered", answeredNote: "Completed on the 27th night, after Fajr. The tafsir circle at the masjid carried me through.", created: 20 }),
     s({ text: "Ease my sister's exams.", category: "Family", allahNameId: 30, importance: "high", lastMadeAt: iso(-7), status: "answered", answeredNote: "", created: 18 }),
   ];
@@ -75,22 +76,25 @@ function seed(): Dua[] {
 interface State {
   duas: Dua[];
   customCategories: string[];
+  dayOffset: number;
 }
 
 function load(): State {
-  if (typeof window === "undefined") return { duas: [], customCategories: [] };
+  if (typeof window === "undefined") return { duas: [], customCategories: [], dayOffset: 0 };
   try {
     if (!localStorage.getItem(K_SEEDED)) {
       const duas = seed();
       localStorage.setItem(K_DUAS, JSON.stringify(duas));
       localStorage.setItem(K_SEEDED, "1");
     }
+    const rawOffset = Number(localStorage.getItem(K_DAY_OFFSET) || "0");
     return {
       duas: JSON.parse(localStorage.getItem(K_DUAS) || "[]"),
       customCategories: JSON.parse(localStorage.getItem(K_CATS) || "[]"),
+      dayOffset: Number.isFinite(rawOffset) ? rawOffset : 0,
     };
   } catch {
-    return { duas: [], customCategories: [] };
+    return { duas: [], customCategories: [], dayOffset: 0 };
   }
 }
 
@@ -101,6 +105,7 @@ function set(next: State) {
   state = next;
   localStorage.setItem(K_DUAS, JSON.stringify(state.duas));
   localStorage.setItem(K_CATS, JSON.stringify(state.customCategories));
+  localStorage.setItem(K_DAY_OFFSET, String(state.dayOffset));
   listeners.forEach((l) => l());
 }
 
@@ -113,9 +118,19 @@ export function useStore() {
   return useSyncExternalStore(subscribe, () => state);
 }
 
+export function getAppNow(dayOffset = state.dayOffset): number {
+  return Date.now() + dayOffset * DAY;
+}
+
 export const actions = {
   add(d: Omit<Dua, "id" | "createdAt" | "status" | "lastMadeAt">) {
-    const dua: Dua = { ...d, id: crypto.randomUUID(), createdAt: new Date().toISOString(), lastMadeAt: null, status: "active" };
+    const dua: Dua = {
+      ...d,
+      id: crypto.randomUUID(),
+      createdAt: new Date(getAppNow()).toISOString(),
+      lastMadeAt: null,
+      status: "active",
+    };
     set({ ...state, duas: [dua, ...state.duas] });
     return dua;
   },
@@ -126,7 +141,7 @@ export const actions = {
     set({ ...state, duas: state.duas.filter((d) => d.id !== id) });
   },
   markMade(id: string) {
-    actions.update(id, { lastMadeAt: new Date().toISOString() });
+    actions.update(id, { lastMadeAt: new Date(getAppNow()).toISOString() });
   },
   answer(id: string, note?: string) {
     actions.update(id, { status: "answered", answeredNote: note ?? "" });
@@ -141,45 +156,55 @@ export const actions = {
     if (all.includes(n.toLowerCase())) return;
     set({ ...state, customCategories: [...state.customCategories, n] });
   },
+  skipDay() {
+    set({ ...state, dayOffset: state.dayOffset + 1 });
+  },
+  resetDay() {
+    set({ ...state, dayOffset: 0 });
+  },
 };
 
-const IMPORTANCE_WEIGHT: Record<Importance, number> = { normal: 10, high: 25, urgent: 42 };
+const IMPORTANCE_WEIGHT: Record<Importance, number> = { normal: 10, high: 20, urgent: 30 };
 
-export function daysUntil(date: string, now = Date.now()) {
+export function daysUntil(date: string, now = getAppNow()): number {
   const end = new Date(date + "T23:59:59").getTime();
-  return Math.ceil((end - now) / DAY);
+  return Math.floor((end - now) / DAY);
 }
 
-export function priorityScore(d: Dua, now = Date.now()): number {
+export function daysSinceLastMade(d: Dua, now = getAppNow()): number {
+  const ref = new Date(d.lastMadeAt || d.createdAt).getTime();
+  return Math.max(0, Math.floor((now - ref) / DAY));
+}
+
+export function priorityScore(d: Dua, now = getAppNow()): number {
   let score = IMPORTANCE_WEIGHT[d.importance];
   if (d.deadline) {
     const left = daysUntil(d.deadline, now);
-    score += left <= 0 ? 35 : Math.max(0, 30 - left * 2.5);
+    if (left <= 0) score += 30;
+    else if (left <= 3) score += 20;
+    else if (left <= 7) score += 10;
   }
-  const since = (now - new Date(d.lastMadeAt || d.createdAt).getTime()) / DAY;
-  score += Math.min(24, Math.max(0, since) * 3);
-  return Math.round(score * 10) / 10;
+  score += Math.min(daysSinceLastMade(d, now), 7) * 2;
+  return score;
 }
 
 export function tileSize(score: number): TileSize {
-  if (score >= 68) return "featured";
-  if (score >= 44) return "L";
-  if (score >= 26) return "M";
+  if (score >= 45) return "featured";
+  if (score >= 30) return "L";
+  if (score >= 15) return "M";
   return "S";
 }
 
-export function byPriority(duas: Dua[]) {
-  const now = Date.now();
+export function byPriority(duas: Dua[], now = getAppNow()) {
   return duas
     .filter((d) => d.status === "active")
     .map((d) => ({ dua: d, score: priorityScore(d, now) }))
     .sort((a, b) => b.score - a.score);
 }
 
-export function relativeMade(d: Dua) {
-  if (!d.lastMadeAt) return "Not yet made";
-  const days = Math.floor((Date.now() - new Date(d.lastMadeAt).getTime()) / DAY);
-  if (days <= 0) return "Made today";
-  if (days === 1) return "Made yesterday";
-  return `Made ${days} days ago`;
+export function relativeMade(d: Dua, now = getAppNow()): string | null {
+  const days = daysSinceLastMade(d, now);
+  if (days <= 0) return null;
+  if (days === 1) return "Not made for 1 day";
+  return `Not made for ${days} days`;
 }

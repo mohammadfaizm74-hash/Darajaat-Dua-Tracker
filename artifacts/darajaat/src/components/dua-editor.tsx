@@ -106,7 +106,7 @@ export function DuaEditor({ dua, onClose }: Props) {
                 data-testid="input-dua-text"
               />
               {error && (
-                <p className="text-xs text-[#D9482B] mt-2" data-testid="text-error">
+                <p className="text-xs text-[#C23B20] mt-2" data-testid="text-error">
                   {error}
                 </p>
               )}
@@ -260,7 +260,7 @@ export function DuaEditor({ dua, onClose }: Props) {
                 )}
                 <button
                   onClick={() => setMode("delete")}
-                  className="text-sm text-[#D9482B] underline underline-offset-4 hover:opacity-80"
+                  className="text-sm text-[#C23B20] underline underline-offset-4 hover:opacity-80"
                   data-testid="button-delete-dua"
                 >
                   Delete

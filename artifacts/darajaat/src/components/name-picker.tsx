@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { X } from "lucide-react";
-import { NAMES, CATEGORY_NAME_SUGGESTIONS, DEFAULT_SUGGESTIONS, getName, type AllahName } from "@/lib/names";
+import { NAMES, getName, getSuggestedNameIds, type AllahName } from "@/lib/names";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -12,24 +12,25 @@ interface Props {
 export function NamePicker({ category, value, onChange }: Props) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
-  const suggested = CATEGORY_NAME_SUGGESTIONS[category] ?? DEFAULT_SUGGESTIONS;
+  const suggestedIds = getSuggestedNameIds(category);
   const selected = getName(value);
 
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
-    const filtered = t
-      ? NAMES.filter(
-          (n) =>
-            n.transliteration.toLowerCase().includes(t) ||
-            n.meaning.toLowerCase().includes(t) ||
-            n.arabic.includes(q.trim()) ||
-            String(n.id) === t,
-        )
-      : NAMES;
-    const sug = filtered.filter((n) => suggested.includes(n.id));
-    const rest = filtered.filter((n) => !suggested.includes(n.id));
+    const matches = (n: AllahName) =>
+      !t ||
+      n.transliteration.toLowerCase().includes(t) ||
+      n.meaning.toLowerCase().includes(t) ||
+      n.arabic.includes(q.trim()) ||
+      String(n.id) === t;
+
+    const sug = suggestedIds
+      .map((id) => getName(id))
+      .filter((n): n is AllahName => Boolean(n && matches(n)));
+    const sugSet = new Set(suggestedIds);
+    const rest = NAMES.filter((n) => !sugSet.has(n.id) && matches(n));
     return { sug, rest };
-  }, [q, suggested]);
+  }, [q, suggestedIds]);
 
   const Row = ({ n }: { n: AllahName }) => (
     <button
@@ -88,8 +89,9 @@ export function NamePicker({ category, value, onChange }: Props) {
       ) : !open ? (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
-            {suggested.slice(0, 4).map((id) => {
-              const n = getName(id)!;
+            {suggestedIds.map((id) => {
+              const n = getName(id);
+              if (!n) return null;
               return (
                 <button
                   type="button"
@@ -98,7 +100,7 @@ export function NamePicker({ category, value, onChange }: Props) {
                   data-testid={`button-suggest-name-${id}`}
                   className="flex items-center gap-2 rounded-[4px] bg-[#F7F7F5] px-3 py-2 text-sm text-[#161616] hover:bg-[#EAEAE6] transition-colors"
                 >
-                  <span className="font-arabic text-base leading-none">{n.arabic}</span>
+                  <span className="font-arabic text-base">{n.arabic}</span>
                   <span className="font-editorial font-medium">{n.transliteration}</span>
                 </button>
               );
@@ -110,7 +112,7 @@ export function NamePicker({ category, value, onChange }: Props) {
             className="text-sm text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
             data-testid="button-browse-names"
           >
-            Browse all 99 Names
+            Browse all Names
           </button>
         </div>
       ) : (

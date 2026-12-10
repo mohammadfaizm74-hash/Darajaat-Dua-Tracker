@@ -7,7 +7,7 @@ export interface AllahName {
 
 const RAW: [string, string, string][] = [
   ["الرَّحْمَٰنُ", "Ar-Rahman", "The Most Compassionate"],
-  ["الرَّحِيمُ", "Ar-Raheem", "The Most Merciful"],
+  ["الرَّحِيمُ", "Ar-Rahim", "The Most Merciful"],
   ["الْمَلِكُ", "Al-Malik", "The King, The Sovereign"],
   ["الْقُدُّوسُ", "Al-Quddus", "The Most Holy"],
   ["السَّلَامُ", "As-Salam", "The Source of Peace"],
@@ -87,7 +87,7 @@ const RAW: [string, string, string][] = [
   ["الْبَرُّ", "Al-Barr", "The Source of Goodness"],
   ["التَّوَّابُ", "At-Tawwab", "The Ever-Accepting of Repentance"],
   ["الْمُنْتَقِمُ", "Al-Muntaqim", "The Avenger"],
-  ["الْعَفُوُّ", "Al-Afuww", "The Pardoner"],
+  ["الْعَفُوُّ", "Al-Afuw", "The Pardoner"],
   ["الرَّءُوفُ", "Ar-Ra'uf", "The Most Kind"],
   ["مَالِكُ الْمُلْكِ", "Malik-ul-Mulk", "Owner of All Sovereignty"],
   ["ذُو الْجَلَالِ وَالْإِكْرَامِ", "Dhul-Jalali wal-Ikram", "Lord of Majesty and Generosity"],
@@ -105,6 +105,8 @@ const RAW: [string, string, string][] = [
   ["الْوَارِثُ", "Al-Warith", "The Inheritor"],
   ["الرَّشِيدُ", "Ar-Rashid", "The Guide to the Right Path"],
   ["الصَّبُورُ", "As-Sabur", "The Most Patient"],
+  ["النَّاصِرُ", "An-Nasir", "The Helper, The Granter of Victory"],
+  ["الشَّافِي", "Ash-Shafi", "The Healer"],
 ];
 
 export const NAMES: AllahName[] = RAW.map(([arabic, transliteration, meaning], i) => ({
@@ -120,13 +122,17 @@ export function getName(id?: number) {
 }
 
 export const CATEGORY_NAME_SUGGESTIONS: Record<string, number[]> = {
-  Myself: [94, 30, 99, 98, 1, 44],
-  Family: [47, 2, 38, 30, 55, 79],
-  Ummah: [5, 29, 86, 53, 8, 94],
-  Rizq: [17, 16, 18, 89, 45, 42],
-  Health: [5, 92, 63, 60, 30, 84],
-  Forgiveness: [14, 34, 82, 80, 83, 2],
-  Akhirah: [2, 49, 87, 42, 85, 96],
+  Myself: [94, 44, 26],       // Al-Hadi, Al-Mujib, As-Sami
+  Family: [47, 38, 52],       // Al-Wadud, Al-Hafiz, Al-Wakil
+  Ummah: [28, 100, 8],        // Al-Hakam, An-Nasir, Al-Aziz
+  Rizq: [17, 18, 16],         // Ar-Razzaq, Al-Fattah, Al-Wahhab
+  Health: [101, 30, 69],      // Ash-Shafi, Al-Latif, Al-Qadir
+  Forgiveness: [14, 80, 82],  // Al-Ghaffar, At-Tawwab, Al-Afuw
+  Akhirah: [1, 2, 34],        // Ar-Rahman, Ar-Rahim, Al-Ghafur
 };
 
-export const DEFAULT_SUGGESTIONS = [1, 2, 44, 52];
+export const DEFAULT_SUGGESTIONS = [1, 2, 44];
+
+export function getSuggestedNameIds(category: string): number[] {
+  return CATEGORY_NAME_SUGGESTIONS[category] ?? DEFAULT_SUGGESTIONS;
+}

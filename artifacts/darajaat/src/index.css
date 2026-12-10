@@ -25,12 +25,12 @@
   --rule: #E5E5E5;
   --surface-subtle: #F7F7F5;
 
-  /* Category palette */
-  --cat-myself: #D9482B;
+  /* Category palette (all WCAG AA >= 4.5:1 with paired text colour) */
+  --cat-myself: #C23B20;
   --cat-family: #F0A21B;
   --cat-ummah: #17807E;
   --cat-rizq: #3A47A8;
-  --cat-health: #C94A74;
+  --cat-health: #B83A66;
   --cat-forgiveness: #7B3F95;
   --cat-akhirah: #4C9A57;
 }
@@ -65,6 +65,8 @@
 
 .font-arabic {
   font-family: 'Amiri', serif;
+  line-height: 1.9;
+  padding-top: 0.2em;
 }
 
 .scrollbar-none::-webkit-scrollbar {
