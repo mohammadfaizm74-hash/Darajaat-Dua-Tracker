@@ -2,85 +2,84 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Check } from "lucide-react";
-import { actions, byPriority, categoryPalette, useStore } from "@/lib/store";
+import { actions, byPriority, categoryColor, getAppNow, useStore } from "@/lib/store";
 import { getName } from "@/lib/names";
 
 export default function Session() {
-  const { duas } = useStore();
-  // Freeze order at session start
-  const [order] = useState(() => byPriority(duas).map((r) => r.dua.id));
+  const { duas, dayOffset } = useStore();
+  // Freeze priority order at session start (highest priority first)
+  const [order] = useState(() => byPriority(duas, getAppNow(dayOffset)).map((r) => r.dua.id));
   const [idx, setIdx] = useState(0);
   const [made, setMade] = useState<Set<string>>(new Set());
 
   const current = duas.find((d) => d.id === order[idx]);
-  const done = idx >= order.length;
+  const done = order.length === 0 || idx >= order.length;
   const name = current ? getName(current.allahNameId) : undefined;
-  const palette = current ? categoryPalette(current.category) : null;
+  const accentColor = current ? categoryColor(current.category) : "#161616";
 
-  const next = () => setIdx((i) => i + 1);
+  const progress =
+    order.length === 0 ? 100 : done ? 100 : Math.min(100, ((idx + 1) / order.length) * 100);
+
+  const skip = () => setIdx((i) => i + 1);
   const makeIt = () => {
-    if (!current) return;
+    if (!current || made.has(current.id)) return;
     actions.markMade(current.id);
     setMade((s) => new Set(s).add(current.id));
-    setTimeout(next, 900);
+    setTimeout(() => setIdx((i) => i + 1), 700);
   };
 
   return (
     <div className="fixed inset-0 flex flex-col bg-white text-[#161616] overflow-hidden">
-      <div className="flex items-center justify-between px-4 md:px-8 py-4 border-b border-[#E5E5E5]">
+      {/* Thin progress line at the very top */}
+      <div className="w-full h-[2px] bg-[#E5E5E5]" data-testid="status-session-progress">
+        <div
+          className="h-full bg-[#161616] transition-[width] duration-300 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+
+      {/* Minimal top bar */}
+      <div className="flex items-center justify-between px-4 md:px-8 py-4">
         <Link
           href="/"
-          className="p-2 -ml-2 text-[#161616] hover:text-[#6B6B6B]"
+          className="p-2 -ml-2 text-[#161616] hover:text-[#6B6B6B] transition-colors"
           aria-label="Exit session"
           data-testid="link-exit-session"
         >
           <X className="w-5 h-5" strokeWidth={1.75} />
         </Link>
-        <div className="flex gap-1" data-testid="status-session-progress">
-          {order.map((id, i) => (
-            <span
-              key={id}
-              className="h-1 rounded-[1px] transition-all duration-300"
-              style={{
-                width: i === idx ? 24 : 8,
-                backgroundColor: made.has(id)
-                  ? "#161616"
-                  : i < idx
-                    ? "#A3A3A3"
-                    : "#E5E5E5",
-              }}
-            />
-          ))}
-        </div>
-        <span className="text-xs tabular-nums text-[#6B6B6B] w-10 text-right">
-          {Math.min(idx + 1, order.length)}/{order.length}
-        </span>
+        {!done && order.length > 0 && (
+          <span className="text-xs tabular-nums text-[#6B6B6B]" data-testid="text-session-counter">
+            {idx + 1} of {order.length}
+          </span>
+        )}
       </div>
 
+      {/* Main card or closing screen */}
       <div className="flex-1 flex items-center justify-center px-6 md:px-8 overflow-y-auto">
         <AnimatePresence mode="wait">
-          {!done && current && palette ? (
+          {!done && current ? (
             <motion.div
               key={current.id}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.3 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               className="max-w-xl w-full py-8"
             >
-              <span
-                className="inline-block rounded-[4px] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.1em]"
-                style={{ backgroundColor: palette.bg, color: palette.text }}
-              >
-                {current.category}
-              </span>
+              {/* Thin category colour accent bar */}
+              <div
+                className="w-12 h-[3px] rounded-[1px]"
+                style={{ backgroundColor: accentColor }}
+                aria-hidden="true"
+              />
 
               {name && (
-                <div className="mt-8" data-testid="text-session-name">
+                <div className="mt-6" data-testid="text-session-name">
                   <p className="font-arabic text-5xl md:text-6xl text-[#161616]" dir="rtl">
                     {name.arabic}
                   </p>
-                  <p className="font-editorial text-2xl font-medium text-[#161616] mt-2">
+                  <p className="font-editorial text-xl md:text-2xl font-medium text-[#161616] mt-2">
                     {name.transliteration}
                   </p>
                   <p className="font-editorial italic text-base text-[#6B6B6B] mt-1">
@@ -89,14 +88,38 @@ export default function Session() {
                 </div>
               )}
 
-              <div className="h-px bg-[#E5E5E5] my-8" />
-
               <p
-                className="font-editorial text-2xl md:text-4xl font-medium leading-[1.3] text-[#161616]"
+                className={`font-editorial text-2xl md:text-4xl font-medium leading-[1.32] text-[#161616] ${
+                  name ? "mt-8 pt-8 border-t border-[#E5E5E5]" : "mt-8"
+                }`}
                 data-testid="text-session-dua"
               >
                 {current.text}
               </p>
+
+              <div className="mt-10 flex items-center gap-6">
+                <button
+                  onClick={makeIt}
+                  disabled={made.has(current.id)}
+                  data-testid="button-made-dua"
+                  className="rounded-[4px] bg-[#161616] text-white px-6 py-4 text-xs font-medium uppercase tracking-[0.1em] hover:bg-[#2C2C2C] disabled:opacity-80 transition-colors inline-flex items-center justify-center gap-2"
+                >
+                  {made.has(current.id) ? (
+                    <>
+                      <Check className="w-4 h-4" strokeWidth={1.75} /> Ameen
+                    </>
+                  ) : (
+                    "I made this dua"
+                  )}
+                </button>
+                <button
+                  onClick={skip}
+                  className="text-sm font-medium text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616] py-2 transition-colors"
+                  data-testid="button-next-dua"
+                >
+                  Skip
+                </button>
+              </div>
             </motion.div>
           ) : (
             <motion.div
@@ -108,15 +131,17 @@ export default function Session() {
               data-testid="status-session-complete"
             >
               <p className="font-arabic text-5xl text-[#161616]" dir="rtl">آمِين</p>
-              <h2 className="font-editorial text-4xl font-semibold text-[#161616] mt-4">
-                Your hands are lowered.
+              <h2 className="font-editorial text-3xl md:text-4xl font-semibold text-[#161616] mt-4">
+                Your session is complete.
               </h2>
               <p className="font-editorial italic text-lg text-[#6B6B6B] mt-4 leading-relaxed">
-                You raised {made.size} of {order.length} {order.length === 1 ? "dua" : "duas"} tonight. He heard every word, and the ones left unspoken too.
+                {made.size === 0
+                  ? `You stepped through ${order.length} ${order.length === 1 ? "dua" : "duas"}.`
+                  : `You made ${made.size} of ${order.length} ${order.length === 1 ? "dua" : "duas"}. May Allah accept every word.`}
               </p>
               <Link
                 href="/"
-                className="inline-block mt-8 text-sm font-medium text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
+                className="inline-flex items-center justify-center mt-8 rounded-[4px] bg-[#161616] text-white px-6 py-4 text-xs font-medium uppercase tracking-[0.1em] hover:bg-[#2C2C2C] transition-colors"
                 data-testid="link-return-board"
               >
                 Return to the board
@@ -125,32 +150,6 @@ export default function Session() {
           )}
         </AnimatePresence>
       </div>
-
-      {!done && current && (
-        <div className="px-6 md:px-8 py-6 border-t border-[#E5E5E5] flex items-center gap-6 max-w-xl mx-auto w-full">
-          <button
-            onClick={makeIt}
-            disabled={made.has(current.id)}
-            data-testid="button-made-dua"
-            className="flex-1 flex items-center justify-center gap-2 rounded-[4px] bg-[#161616] text-white py-4 px-6 text-xs font-medium uppercase tracking-[0.1em] hover:bg-[#2C2C2C] disabled:opacity-80 transition-colors"
-          >
-            {made.has(current.id) ? (
-              <span className="flex items-center gap-2">
-                <Check className="w-4 h-4" strokeWidth={1.75} /> Ameen
-              </span>
-            ) : (
-              <span>I made this dua</span>
-            )}
-          </button>
-          <button
-            onClick={next}
-            className="text-sm font-medium text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B] px-2 py-2"
-            data-testid="button-next-dua"
-          >
-            Next
-          </button>
-        </div>
-      )}
     </div>
   );
 }
