@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Search, X, Sparkle } from "lucide-react";
+import { X } from "lucide-react";
 import { NAMES, CATEGORY_NAME_SUGGESTIONS, DEFAULT_SUGGESTIONS, getName, type AllahName } from "@/lib/names";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +31,7 @@ export function NamePicker({ category, value, onChange }: Props) {
     return { sug, rest };
   }, [q, suggested]);
 
-  const Row = ({ n, hint }: { n: AllahName; hint?: boolean }) => (
+  const Row = ({ n }: { n: AllahName }) => (
     <button
       type="button"
       data-testid={`option-name-${n.id}`}
@@ -41,15 +41,18 @@ export function NamePicker({ category, value, onChange }: Props) {
         setQ("");
       }}
       className={cn(
-        "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors",
-        value === n.id ? "bg-[hsl(158_45%_14%)] text-[hsl(42_50%_90%)]" : "hover:bg-[hsl(42_40%_84%)]",
-        hint && value !== n.id && "bg-[hsl(42_60%_86%)]",
+        "w-full flex items-center gap-4 px-4 py-2 rounded-[4px] text-left transition-colors",
+        value === n.id
+          ? "bg-[#161616] text-white"
+          : "text-[#161616] hover:bg-[#F7F7F5]",
       )}
     >
-      <span className="w-7 text-[11px] tabular-nums opacity-50">{n.id}</span>
+      <span className="w-6 text-[11px] tabular-nums opacity-60">{n.id}</span>
       <span className="flex-1 min-w-0">
-        <span className="block font-display text-lg leading-tight font-semibold">{n.transliteration}</span>
-        <span className="block text-xs opacity-70 truncate">{n.meaning}</span>
+        <span className="block font-editorial text-base font-medium leading-tight">{n.transliteration}</span>
+        <span className={cn("block text-xs truncate mt-0.5", value === n.id ? "text-white/80" : "text-[#6B6B6B]")}>
+          {n.meaning}
+        </span>
       </span>
       <span className="font-arabic text-xl" dir="rtl">{n.arabic}</span>
     </button>
@@ -58,17 +61,32 @@ export function NamePicker({ category, value, onChange }: Props) {
   return (
     <div>
       {selected && !open ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-[hsl(42_45%_70%)] bg-[hsl(42_55%_88%)] px-4 py-3">
-          <span className="font-arabic text-2xl text-[hsl(158_45%_18%)]" dir="rtl">{selected.arabic}</span>
+        <div className="flex items-center gap-4 rounded-[4px] bg-[#F7F7F5] px-4 py-4">
+          <span className="font-arabic text-2xl text-[#161616]" dir="rtl">{selected.arabic}</span>
           <span className="flex-1 min-w-0">
-            <span className="block font-display text-lg font-semibold leading-tight">{selected.transliteration}</span>
-            <span className="block text-xs opacity-70">{selected.meaning}</span>
+            <span className="block font-editorial text-lg font-medium leading-tight text-[#161616]">{selected.transliteration}</span>
+            <span className="block text-xs text-[#6B6B6B] mt-0.5">{selected.meaning}</span>
           </span>
-          <button type="button" onClick={() => setOpen(true)} className="text-xs underline underline-offset-4 opacity-70 hover:opacity-100" data-testid="button-change-name">Change</button>
-          <button type="button" onClick={() => onChange(undefined)} aria-label="Remove Name" className="p-1 rounded-full hover:bg-black/5" data-testid="button-clear-name"><X className="w-4 h-4" /></button>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="text-xs font-medium text-[#161616] underline underline-offset-4"
+            data-testid="button-change-name"
+          >
+            Change
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange(undefined)}
+            aria-label="Remove Name"
+            className="p-1 text-[#6B6B6B] hover:text-[#161616]"
+            data-testid="button-clear-name"
+          >
+            <X className="w-4 h-4" strokeWidth={1.75} />
+          </button>
         </div>
       ) : !open ? (
-        <div className="space-y-2">
+        <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             {suggested.slice(0, 4).map((id) => {
               const n = getName(id)!;
@@ -78,45 +96,56 @@ export function NamePicker({ category, value, onChange }: Props) {
                   key={id}
                   onClick={() => onChange(id)}
                   data-testid={`button-suggest-name-${id}`}
-                  className="flex items-center gap-2 rounded-full border border-[hsl(42_45%_70%)] px-3 py-1.5 text-sm hover:bg-[hsl(42_55%_86%)] transition-colors"
+                  className="flex items-center gap-2 rounded-[4px] bg-[#F7F7F5] px-3 py-2 text-sm text-[#161616] hover:bg-[#EAEAE6] transition-colors"
                 >
                   <span className="font-arabic text-base leading-none">{n.arabic}</span>
-                  <span className="font-display font-semibold">{n.transliteration}</span>
+                  <span className="font-editorial font-medium">{n.transliteration}</span>
                 </button>
               );
             })}
           </div>
-          <button type="button" onClick={() => setOpen(true)} className="text-sm underline underline-offset-4 opacity-70 hover:opacity-100" data-testid="button-browse-names">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="text-sm text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
+            data-testid="button-browse-names"
+          >
             Browse all 99 Names
           </button>
         </div>
       ) : (
-        <div className="rounded-2xl border border-[hsl(42_40%_75%)] bg-[hsl(42_50%_91%)] overflow-hidden">
-          <div className="flex items-center gap-2 px-3 py-2 border-b border-[hsl(42_40%_78%)]">
-            <Search className="w-4 h-4 opacity-50" />
+        <div className="rounded-[4px] border border-[#D4D4D4] bg-white overflow-hidden">
+          <div className="flex items-center gap-2 px-4 py-2 border-b border-[#E5E5E5]">
             <input
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search by name, meaning or number"
-              className="flex-1 bg-transparent outline-none text-sm py-1.5 placeholder:opacity-50"
+              className="flex-1 bg-transparent outline-none text-sm py-2 text-[#161616] placeholder:text-[#6B6B6B]"
               data-testid="input-search-names"
             />
-            <button type="button" onClick={() => setOpen(false)} className="text-xs opacity-60 hover:opacity-100" data-testid="button-close-names">Close</button>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="text-xs font-medium text-[#161616] underline underline-offset-4"
+              data-testid="button-close-names"
+            >
+              Close
+            </button>
           </div>
-          <div className="max-h-72 overflow-y-auto p-1.5">
+          <div className="max-h-72 overflow-y-auto p-2">
             {list.sug.length > 0 && (
               <>
-                <p className="flex items-center gap-1.5 px-3 pt-2 pb-1 text-[11px] uppercase tracking-[0.18em] text-[hsl(42_55%_35%)]">
-                  <Sparkle className="w-3 h-3" /> Suggested for {category}
+                <p className="px-4 pt-2 pb-1 text-[11px] font-medium uppercase tracking-[0.1em] text-[#6B6B6B]">
+                  Suggested for {category}
                 </p>
-                {list.sug.map((n) => <Row key={n.id} n={n} hint />)}
-                <div className="h-px bg-[hsl(42_40%_78%)] my-2 mx-3" />
+                {list.sug.map((n) => <Row key={n.id} n={n} />)}
+                <div className="h-px bg-[#E5E5E5] my-2 mx-4" />
               </>
             )}
             {list.rest.map((n) => <Row key={n.id} n={n} />)}
             {list.sug.length + list.rest.length === 0 && (
-              <p className="text-center text-sm opacity-60 py-8">No Name matches that search.</p>
+              <p className="text-center text-sm text-[#6B6B6B] py-8">No Name matches that search.</p>
             )}
           </div>
         </div>

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, ArrowRight, Check } from "lucide-react";
-import { actions, byPriority, categoryColor, useStore } from "@/lib/store";
+import { X, Check } from "lucide-react";
+import { actions, byPriority, categoryPalette, useStore } from "@/lib/store";
 import { getName } from "@/lib/names";
 
 export default function Session() {
@@ -11,115 +11,143 @@ export default function Session() {
   const [order] = useState(() => byPriority(duas).map((r) => r.dua.id));
   const [idx, setIdx] = useState(0);
   const [made, setMade] = useState<Set<string>>(new Set());
-  const [pulse, setPulse] = useState(0);
 
   const current = duas.find((d) => d.id === order[idx]);
   const done = idx >= order.length;
   const name = current ? getName(current.allahNameId) : undefined;
+  const palette = current ? categoryPalette(current.category) : null;
 
   const next = () => setIdx((i) => i + 1);
   const makeIt = () => {
     if (!current) return;
     actions.markMade(current.id);
     setMade((s) => new Set(s).add(current.id));
-    setPulse((p) => p + 1);
-    setTimeout(next, 1100);
+    setTimeout(next, 900);
   };
 
-  const color = current ? categoryColor(current.category) : "#c9a24a";
-
   return (
-    <div className="fixed inset-0 flex flex-col bg-[hsl(158_50%_6%)] text-[hsl(42_45%_90%)] overflow-hidden">
-      <motion.div
-        className="absolute inset-0 pointer-events-none"
-        animate={{ background: `radial-gradient(70% 50% at 50% 30%, ${color}33, transparent 70%)` }}
-        transition={{ duration: 1.2 }}
-      />
-
-      <div className="relative flex items-center justify-between px-5 pt-5">
-        <Link href="/" className="p-2 -ml-2 rounded-full hover:bg-white/5" aria-label="Exit session" data-testid="link-exit-session">
-          <X className="w-5 h-5" />
+    <div className="fixed inset-0 flex flex-col bg-white text-[#161616] overflow-hidden">
+      <div className="flex items-center justify-between px-4 md:px-8 py-4 border-b border-[#E5E5E5]">
+        <Link
+          href="/"
+          className="p-2 -ml-2 text-[#161616] hover:text-[#6B6B6B]"
+          aria-label="Exit session"
+          data-testid="link-exit-session"
+        >
+          <X className="w-5 h-5" strokeWidth={1.75} />
         </Link>
-        <div className="flex gap-1.5" data-testid="status-session-progress">
+        <div className="flex gap-1" data-testid="status-session-progress">
           {order.map((id, i) => (
-            <span key={id} className="h-1 rounded-full transition-all duration-500" style={{ width: i === idx ? 22 : 8, background: made.has(id) ? "hsl(42 62% 58%)" : i < idx ? "hsl(42 20% 45%)" : "hsl(42 15% 25%)" }} />
+            <span
+              key={id}
+              className="h-1 rounded-[1px] transition-all duration-300"
+              style={{
+                width: i === idx ? 24 : 8,
+                backgroundColor: made.has(id)
+                  ? "#161616"
+                  : i < idx
+                    ? "#A3A3A3"
+                    : "#E5E5E5",
+              }}
+            />
           ))}
         </div>
-        <span className="text-xs tabular-nums opacity-60 w-9 text-right">{Math.min(idx + 1, order.length)}/{order.length}</span>
+        <span className="text-xs tabular-nums text-[#6B6B6B] w-10 text-right">
+          {Math.min(idx + 1, order.length)}/{order.length}
+        </span>
       </div>
 
-      <div className="relative flex-1 flex items-center justify-center px-6">
+      <div className="flex-1 flex items-center justify-center px-6 md:px-8 overflow-y-auto">
         <AnimatePresence mode="wait">
-          {!done && current ? (
+          {!done && current && palette ? (
             <motion.div
               key={current.id}
-              initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -24, filter: "blur(6px)" }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-xl w-full text-center"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3 }}
+              className="max-w-xl w-full py-8"
             >
-              <p className="text-[11px] uppercase tracking-[0.3em]" style={{ color }}>{current.category}</p>
+              <span
+                className="inline-block rounded-[4px] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.1em]"
+                style={{ backgroundColor: palette.bg, color: palette.text }}
+              >
+                {current.category}
+              </span>
+
               {name && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.9 }} className="mt-6" data-testid="text-session-name">
-                  <p className="font-arabic text-6xl md:text-7xl text-[hsl(42_62%_62%)] leading-tight" dir="rtl">{name.arabic}</p>
-                  <p className="font-display text-2xl mt-2">{name.transliteration}</p>
-                  <p className="font-display italic text-[hsl(42_20%_65%)]">{name.meaning}</p>
-                </motion.div>
+                <div className="mt-8" data-testid="text-session-name">
+                  <p className="font-arabic text-5xl md:text-6xl text-[#161616] leading-tight" dir="rtl">
+                    {name.arabic}
+                  </p>
+                  <p className="font-editorial text-2xl font-medium text-[#161616] mt-2">
+                    {name.transliteration}
+                  </p>
+                  <p className="font-editorial italic text-base text-[#6B6B6B] mt-1">
+                    {name.meaning}
+                  </p>
+                </div>
               )}
-              <div className="gold-rule w-24 mx-auto my-8" />
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: name ? 0.9 : 0.2, duration: 1 }} className="font-display text-2xl md:text-4xl leading-snug" data-testid="text-session-dua">
+
+              <div className="h-px bg-[#E5E5E5] my-8" />
+
+              <p
+                className="font-editorial text-2xl md:text-4xl font-medium leading-[1.3] text-[#161616]"
+                data-testid="text-session-dua"
+              >
                 {current.text}
-              </motion.p>
+              </p>
             </motion.div>
           ) : (
-            <motion.div key="done" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2 }} className="text-center max-w-md" data-testid="status-session-complete">
-              <p className="font-arabic text-5xl text-[hsl(42_62%_62%)]" dir="rtl">آمِين</p>
-              <h2 className="font-display text-4xl mt-4">Your hands are lowered.</h2>
-              <p className="font-display italic text-lg text-[hsl(42_20%_68%)] mt-3">
+            <motion.div
+              key="done"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.35 }}
+              className="max-w-md w-full py-8"
+              data-testid="status-session-complete"
+            >
+              <p className="font-arabic text-5xl text-[#161616]" dir="rtl">آمِين</p>
+              <h2 className="font-editorial text-4xl font-semibold text-[#161616] mt-4">
+                Your hands are lowered.
+              </h2>
+              <p className="font-editorial italic text-lg text-[#6B6B6B] mt-4 leading-relaxed">
                 You raised {made.size} of {order.length} {order.length === 1 ? "dua" : "duas"} tonight. He heard every word, and the ones left unspoken too.
               </p>
-              <Link href="/" className="inline-block mt-10 rounded-full border border-[hsl(42_62%_58%/0.5)] px-6 py-2.5 font-display text-lg hover:bg-[hsl(42_62%_58%/0.1)]" data-testid="link-return-board">
+              <Link
+                href="/"
+                className="inline-block mt-8 text-sm font-medium text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
+                data-testid="link-return-board"
+              >
                 Return to the board
               </Link>
             </motion.div>
           )}
         </AnimatePresence>
-
-        <AnimatePresence>
-          {pulse > 0 && (
-            <motion.span
-              key={pulse}
-              initial={{ scale: 0.3, opacity: 0.6 }}
-              animate={{ scale: 3, opacity: 0 }}
-              transition={{ duration: 1.4, ease: "easeOut" }}
-              className="absolute w-48 h-48 rounded-full border border-[hsl(42_62%_58%)] pointer-events-none"
-            />
-          )}
-        </AnimatePresence>
       </div>
 
       {!done && current && (
-        <div className="relative px-6 pb-8 pt-4 flex gap-3 max-w-xl mx-auto w-full">
-          <motion.button
-            whileTap={{ scale: 0.96 }}
+        <div className="px-6 md:px-8 py-6 border-t border-[#E5E5E5] flex items-center gap-6 max-w-xl mx-auto w-full">
+          <button
             onClick={makeIt}
             disabled={made.has(current.id)}
             data-testid="button-made-dua"
-            className="flex-[2] flex items-center justify-center gap-2 rounded-full bg-[hsl(42_62%_58%)] text-[hsl(158_45%_9%)] py-4 font-display text-xl font-semibold disabled:opacity-90 transition"
+            className="flex-1 flex items-center justify-center gap-2 rounded-[4px] bg-[#161616] text-white py-4 px-6 text-xs font-medium uppercase tracking-[0.1em] hover:bg-[#2C2C2C] disabled:opacity-80 transition-colors"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              {made.has(current.id) ? (
-                <motion.span key="y" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2">
-                  <Check className="w-5 h-5" /> Ameen
-                </motion.span>
-              ) : (
-                <motion.span key="n" exit={{ opacity: 0, y: -6 }}>I made this dua</motion.span>
-              )}
-            </AnimatePresence>
-          </motion.button>
-          <button onClick={next} className="flex-1 flex items-center justify-center gap-2 rounded-full border border-[hsl(42_62%_58%/0.4)] py-4 font-display text-lg hover:bg-white/5" data-testid="button-next-dua">
-            Next <ArrowRight className="w-4 h-4" />
+            {made.has(current.id) ? (
+              <span className="flex items-center gap-2">
+                <Check className="w-4 h-4" strokeWidth={1.75} /> Ameen
+              </span>
+            ) : (
+              <span>I made this dua</span>
+            )}
+          </button>
+          <button
+            onClick={next}
+            className="text-sm font-medium text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B] px-2 py-2"
+            data-testid="button-next-dua"
+          >
+            Next
           </button>
         </div>
       )}

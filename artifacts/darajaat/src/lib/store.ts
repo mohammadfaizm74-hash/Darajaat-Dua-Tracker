@@ -19,22 +19,32 @@ export interface Dua {
 
 export const PRESET_CATEGORIES = ["Myself", "Family", "Ummah", "Rizq", "Health", "Forgiveness", "Akhirah"];
 
-const PRESET_COLORS: Record<string, string> = {
-  Myself: "#3f7d6b",
-  Family: "#b5654a",
-  Ummah: "#3c5f8a",
-  Rizq: "#b8902f",
-  Health: "#6b8f4e",
-  Forgiveness: "#7a5a8c",
-  Akhirah: "#1f4e5a",
-};
-const FALLBACK = ["#8a6a3a", "#4f7a7a", "#9a5a6a", "#5a6f45", "#6a5a8a", "#a07040"];
+export interface CategoryPaletteEntry {
+  bg: string;
+  text: "#FFFFFF" | "#161616";
+}
 
-export function categoryColor(cat: string): string {
-  if (PRESET_COLORS[cat]) return PRESET_COLORS[cat];
+const PRESET_PALETTE: Record<string, CategoryPaletteEntry> = {
+  Myself: { bg: "var(--cat-myself)", text: "#FFFFFF" },
+  Family: { bg: "var(--cat-family)", text: "#161616" },
+  Ummah: { bg: "var(--cat-ummah)", text: "#FFFFFF" },
+  Rizq: { bg: "var(--cat-rizq)", text: "#FFFFFF" },
+  Health: { bg: "var(--cat-health)", text: "#FFFFFF" },
+  Forgiveness: { bg: "var(--cat-forgiveness)", text: "#FFFFFF" },
+  Akhirah: { bg: "var(--cat-akhirah)", text: "#161616" },
+};
+
+const PALETTE_LIST: CategoryPaletteEntry[] = Object.values(PRESET_PALETTE);
+
+export function categoryPalette(cat: string): CategoryPaletteEntry {
+  if (PRESET_PALETTE[cat]) return PRESET_PALETTE[cat];
   let h = 0;
   for (const c of cat) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return FALLBACK[h % FALLBACK.length];
+  return PALETTE_LIST[h % PALETTE_LIST.length];
+}
+
+export function categoryColor(cat: string): string {
+  return categoryPalette(cat).bg;
 }
 
 const K_DUAS = "darajaat.duas";
