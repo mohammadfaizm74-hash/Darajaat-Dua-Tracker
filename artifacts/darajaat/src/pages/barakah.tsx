@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
-import { actions, useStore, type Dua } from "@/lib/store";
+import { actions, categoryColor, useStore, type Dua } from "@/lib/store";
 import { DeviceFooter } from "@/components/device-footer";
 
 function formatAnsweredDate(dua: Dua): string {
@@ -23,9 +23,14 @@ function AnsweredRow({ dua }: { dua: Dua }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="py-6"
+      className="relative py-6 pl-5"
       data-testid={`card-answered-${dua.id}`}
     >
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-[6px]"
+        style={{ backgroundColor: categoryColor(dua.category) }}
+      />
       <div className="flex items-baseline justify-between gap-6">
         <p className="font-editorial text-xl md:text-2xl font-medium leading-[1.35] text-[#161616]">
           {dua.text}
@@ -146,13 +151,35 @@ export default function Barakah() {
   return (
     <div className="max-w-2xl mx-auto px-4 md:px-8 bg-white min-h-dvh">
       <header className="pt-8 md:pt-12 pb-8 border-b border-[#E5E5E5]">
-        <Link
-          href="/"
-          className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B]"
-          data-testid="link-back-home"
-        >
-          Board
-        </Link>
+        <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-6">
+          <Link
+            href="/"
+            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#6B6B6B] hover:text-[#161616]"
+            data-testid="link-back-home"
+          >
+            Board
+          </Link>
+          <span
+            aria-current="page"
+            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#161616] underline underline-offset-4 decoration-2"
+          >
+            Barakah
+          </span>
+          <Link
+            href="/reflect"
+            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#6B6B6B] hover:text-[#161616]"
+            data-testid="link-reflect"
+          >
+            Reflect
+          </Link>
+          <Link
+            href="/week"
+            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#6B6B6B] hover:text-[#161616]"
+            data-testid="link-week"
+          >
+            Week
+          </Link>
+        </nav>
 
         <div className="mt-6">
           <div className="flex items-baseline gap-3">

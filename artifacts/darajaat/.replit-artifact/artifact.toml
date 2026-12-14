@@ -25,4 +25,3 @@ to = "/index.html"
 
 [services.env]
 PORT = "22071"
-BASE_PATH = "/"

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { categoryPalette, daysUntil, relativeMade, type Dua, type TileSize } from "@/lib/store";
+import { categoryPalette, formatAddedDate, relativeMade, type Dua, type TileSize } from "@/lib/store";
 import { getName } from "@/lib/names";
 import { cn } from "@/lib/utils";
 
@@ -17,12 +17,6 @@ const TEXT_SCALE: Record<TileSize, string> = {
   featured: "line-clamp-4 md:line-clamp-5 text-[23px] md:text-[28px] leading-[1.28]",
 };
 
-function formatDeadline(left: number): string {
-  if (left < 0) return "Overdue";
-  if (left === 0) return "Due today";
-  if (left === 1) return "1 day left";
-  return `${left} days left`;
-}
 
 export function DuaTile({
   dua,
@@ -40,12 +34,12 @@ export function DuaTile({
   const palette = categoryPalette(dua.category);
   const name = getName(dua.allahNameId);
   const featured = size === "featured";
-  const left = dua.deadline ? daysUntil(dua.deadline, now) : null;
+  const addedDate = formatAddedDate(dua.createdAt);
+  const addedNote = addedDate ? `Added ${addedDate}` : null;
   const madeNote = relativeMade(dua, now);
-  const deadlineNote = left !== null ? formatDeadline(left) : null;
 
-  const metaParts = [deadlineNote, madeNote].filter(Boolean) as string[];
-  const compactMeta = deadlineNote ?? madeNote;
+  const metaParts = [addedNote, madeNote].filter(Boolean) as string[];
+  const compactMeta = addedNote ?? madeNote;
 
   return (
     <motion.div

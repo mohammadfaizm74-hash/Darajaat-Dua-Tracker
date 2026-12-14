@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { X, Plus, Check } from "lucide-react";
-import { actions, categoryPalette, PRESET_CATEGORIES, useStore, type Dua, type Importance } from "@/lib/store";
+import { actions, categoryPalette, formatAddedDate, PRESET_CATEGORIES, useStore, type Dua, type Importance } from "@/lib/store";
 import { NamePicker } from "@/components/name-picker";
 import { cn } from "@/lib/utils";
 
@@ -11,9 +11,8 @@ interface Props {
 }
 
 const IMPORTANCE: { v: Importance; label: string }[] = [
-  { v: "normal", label: "Normal" },
-  { v: "high", label: "High" },
-  { v: "urgent", label: "Urgent" },
+  { v: "small", label: "Small" },
+  { v: "big", label: "Big" },
 ];
 
 function Label({ children }: { children: React.ReactNode }) {
@@ -29,8 +28,7 @@ export function DuaEditor({ dua, onClose }: Props) {
   const [text, setText] = useState(dua?.text ?? "");
   const [category, setCategory] = useState(dua?.category ?? "Myself");
   const [nameId, setNameId] = useState<number | undefined>(dua?.allahNameId);
-  const [importance, setImportance] = useState<Importance>(dua?.importance ?? "normal");
-  const [deadline, setDeadline] = useState(dua?.deadline ?? "");
+  const [importance, setImportance] = useState<Importance>(dua?.importance ?? "small");
   const [newCat, setNewCat] = useState<string | null>(null);
   const [mode, setMode] = useState<"edit" | "answer" | "delete">("edit");
   const [note, setNote] = useState(dua?.answeredNote ?? "");
@@ -51,7 +49,7 @@ export function DuaEditor({ dua, onClose }: Props) {
       setError("Write the dua before saving it.");
       return;
     }
-    const payload = { text: text.trim(), category, allahNameId: nameId, importance, deadline: deadline || undefined };
+    const payload = { text: text.trim(), category, allahNameId: nameId, importance };
     if (dua) actions.update(dua.id, payload);
     else actions.add(payload);
     onClose();
@@ -209,31 +207,11 @@ export function DuaEditor({ dua, onClose }: Props) {
               </div>
             </div>
 
-            <div>
-              <Label>
-                Deadline <span className="normal-case tracking-normal">(optional)</span>
-              </Label>
-              <div className="flex items-center gap-4">
-                <input
-                  type="date"
-                  aria-label="Deadline date"
-                  value={deadline}
-                  onChange={(e) => setDeadline(e.target.value)}
-                  className="min-h-[44px] rounded-[4px] border border-[#D4D4D4] bg-white px-4 py-2 text-sm text-[#161616] outline-none focus:border-[#161616]"
-                  data-testid="input-deadline"
-                />
-                {deadline && (
-                  <button
-                    type="button"
-                    onClick={() => setDeadline("")}
-                    className="min-h-[44px] px-2 text-xs text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616]"
-                    data-testid="button-clear-deadline"
-                  >
-                    Clear
-                  </button>
-                )}
-              </div>
-            </div>
+            {dua && (
+              <p className="text-xs text-[#6B6B6B]" data-testid="text-dua-added">
+                Added {formatAddedDate(dua.createdAt)}
+              </p>
+            )}
 
             <div>
               <Label>

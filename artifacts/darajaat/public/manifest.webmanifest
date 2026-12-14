@@ -1,11 +1,13 @@
 {
+  "id": "/",
   "name": "Darajaat",
   "short_name": "Darajaat",
   "description": "A quiet notebook for your Ramadan duas. Stays on your device.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",
-  "theme_color": "#161616",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -17,7 +19,13 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/favicon.svg",

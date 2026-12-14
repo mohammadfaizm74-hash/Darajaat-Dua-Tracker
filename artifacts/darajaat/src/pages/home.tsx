@@ -17,18 +17,58 @@ import { DuaTile } from "@/components/dua-tile";
 import { DuaEditor } from "@/components/dua-editor";
 import { AnswerSheet } from "@/components/answer-sheet";
 import { DeviceFooter } from "@/components/device-footer";
+import { dismissPWAInstall, promptPWAInstall, usePWAInstall } from "@/lib/pwa-install";
 import { cn } from "@/lib/utils";
 
-function formatRamadanCountdown(days: number): string {
-  if (days > 1) return `Ramadan begins in ${days} days`;
-  if (days === 1) return "Ramadan begins tomorrow";
-  if (days === 0) return "Ramadan begins today";
-  if (days >= -29) return `Day ${Math.abs(days) + 1} of Ramadan`;
-  return `Ramadan began ${Math.abs(days)} days ago`;
+interface RamadanBanner {
+  primary: string;
+  secondary?: string;
+}
+
+function formatRamadanBanner(ramadanStart: string, appNow: number): RamadanBanner {
+  const daysUntil = daysUntilStartOfDay(ramadanStart, appNow);
+  const nowDate = new Date(appNow);
+  const localHour = nowDate.getHours();
+  const dayNumber = -daysUntil + 1;
+  const nightNumber = localHour >= 18 ? dayNumber + 1 : dayNumber;
+
+  if (daysUntil > 1) {
+    return { primary: `Ramadan begins in ${daysUntil} days` };
+  }
+  if (daysUntil === 1) {
+    return { primary: "Ramadan begins tomorrow" };
+  }
+  if (daysUntil === 0) {
+    return { primary: "Ramadan begins today" };
+  }
+  if (dayNumber > 30 || nightNumber > 30) {
+    return { primary: "Ramadan has ended. Keep asking." };
+  }
+  if (nightNumber >= 21) {
+    const isOddNight = nightNumber % 2 === 1;
+    return {
+      primary: "The last ten nights",
+      secondary: isOddNight
+        ? "Tonight is an odd night. Seek Laylatul Qadr."
+        : "Seek it in the odd nights.",
+    };
+  }
+  return { primary: `Day ${dayNumber} of Ramadan` };
 }
 
 export default function Home({ editor }: { editor?: "new" | string }) {
-  const { duas, customCategories, dayOffset, ramadanStart, loading, error } = useStore();
+  const {
+    duas,
+    customCategories,
+    dayOffset,
+    ramadanStart,
+    onboardingOpen,
+    visitCount,
+    hasAddedDua,
+    loading,
+    error,
+  } = useStore();
+  const { deferredPrompt, isStandalone, isInstalled, isIOSSafari, isDismissed } = usePWAInstall();
   const [, navigate] = useLocation();
   const [filter, setFilter] = useState("All");
   const [answering, setAnswering] = useState<Dua | null>(null);
@@ -40,7 +80,19 @@ export default function Home({ editor }: { editor?: "new" | string }) {
   const answeredCount = duas.filter((d) => d.status === "answered").length;
   const cats = ["All", ...PRESET_CATEGORIES, ...customCategories];
   const editing = editor && editor !== "new" ? duas.find((d) => d.id === editor) : undefined;
-  const ramadanDays = daysUntilStartOfDay(ramadanStart, appNow);
+  const isEditorOpen = Boolean(editor && (editor === "new" || editing));
+  const ramadanBanner = formatRamadanBanner(ramadanStart, appNow);
+  const isFriday = new Date(appNow).getDay() === 5;
+
+  const installEligible =
+    !onboardingOpen &&
+    !isEditorOpen &&
+    !isStandalone &&
+    !isInstalled &&
+    !isDismissed &&
+    (hasAddedDua || visitCount >= 2);
+  const showAndroidInstall = installEligible && deferredPrompt !== null;
+  const showIOSInstall = installEligible && deferredPrompt === null && isIOSSafari;
 
   return (
     <div className="max-w-5xl mx-auto px-4 md:px-8 bg-white min-h-dvh">
@@ -54,50 +106,67 @@ export default function Home({ editor }: { editor?: "new" | string }) {
           </span>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6B6B6B]">
+        <div className="mt-2 space-y-1 text-xs text-[#6B6B6B]" data-testid="section-ramadan-banner">
           {editingRamadan ? (
-            <div className="flex flex-wrap items-center gap-3 py-1">
-              <label htmlFor="ramadan-start-input" className="sr-only">
-                Ramadan start date
-              </label>
-              <input
-                id="ramadan-start-input"
-                type="date"
-                value={ramadanStart}
-                onChange={(e) => actions.setRamadanStart(e.target.value)}
-                className="min-h-[44px] rounded-[4px] border border-[#D4D4D4] bg-white px-3 py-2 text-xs text-[#161616] outline-none focus:border-[#161616]"
-                data-testid="input-ramadan-start"
-              />
-              <button
-                type="button"
-                onClick={() => setEditingRamadan(false)}
-                className="min-h-[44px] px-2 text-xs font-medium text-[#161616] underline underline-offset-4"
-                data-testid="button-done-ramadan-date"
-              >
-                Done
-              </button>
-              {ramadanStart !== DEFAULT_RAMADAN_START && (
+            <div className="space-y-2 py-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <label htmlFor="ramadan-start-input" className="sr-only">
+                  Ramadan start date
+                </label>
+                <input
+                  id="ramadan-start-input"
+                  type="date"
+                  value={ramadanStart}
+                  onChange={(e) => actions.setRamadanStart(e.target.value)}
+                  className="min-h-[44px] rounded-[4px] border border-[#D4D4D4] bg-white px-3 py-2 text-xs text-[#161616] outline-none focus:border-[#161616]"
+                  data-testid="input-ramadan-start"
+                />
                 <button
                   type="button"
-                  onClick={() => actions.resetRamadanStart()}
-                  className="min-h-[44px] px-2 text-xs text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616]"
-                  data-testid="button-reset-ramadan-date"
+                  onClick={() => setEditingRamadan(false)}
+                  className="min-h-[44px] px-2 text-xs font-medium text-[#161616] underline underline-offset-4"
+                  data-testid="button-done-ramadan-date"
                 >
-                  Reset
+                  Done
                 </button>
-              )}
+                {ramadanStart !== DEFAULT_RAMADAN_START && (
+                  <button
+                    type="button"
+                    onClick={() => actions.resetRamadanStart()}
+                    className="min-h-[44px] px-2 text-xs text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616]"
+                    data-testid="button-reset-ramadan-date"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+              <p className="text-xs text-[#6B6B6B] max-w-md leading-relaxed" data-testid="text-ramadan-moon-note">
+                Ramadan&apos;s start can differ by a day depending on moon sighting. Set the date to match your community.
+              </p>
             </div>
           ) : (
             <>
-              <span data-testid="text-ramadan-countdown">{formatRamadanCountdown(ramadanDays)}</span>
-              <button
-                type="button"
-                onClick={() => setEditingRamadan(true)}
-                className="min-h-[44px] -my-2 inline-flex items-center text-xs text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616]"
-                data-testid="button-edit-ramadan-date"
-              >
-                Edit date
-              </button>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span data-testid="text-ramadan-countdown">{ramadanBanner.primary}</span>
+                <button
+                  type="button"
+                  onClick={() => setEditingRamadan(true)}
+                  className="min-h-[44px] -my-2 inline-flex items-center text-xs text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616]"
+                  data-testid="button-edit-ramadan-date"
+                >
+                  Edit date
+                </button>
+              </div>
+              {ramadanBanner.secondary && (
+                <p className="text-xs text-[#161616]" data-testid="text-ramadan-nights-note">
+                  {ramadanBanner.secondary}
+                </p>
+              )}
+              {isFriday && (
+                <p className="text-xs text-[#6B6B6B]" data-testid="text-friday-note">
+                  It&apos;s Friday, a day of acceptance.
+                </p>
+              )}
             </>
           )}
         </div>
@@ -120,8 +189,63 @@ export default function Home({ editor }: { editor?: "new" | string }) {
           >
             Barakah ({answeredCount})
           </Link>
+          <Link
+            href="/reflect"
+            data-testid="link-reflect"
+            className="min-h-[44px] inline-flex items-center text-sm text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B] transition-colors"
+          >
+            Reflect
+          </Link>
+          <Link
+            href="/week"
+            data-testid="link-week"
+            className="min-h-[44px] inline-flex items-center text-sm text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B] transition-colors"
+          >
+            Week
+          </Link>
         </div>
       </header>
+
+      {(showAndroidInstall || showIOSInstall) && (
+        <div
+          className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6B6B6B]"
+          data-testid="section-install-prompt"
+        >
+          {showAndroidInstall ? (
+            <>
+              <span>Install Darajaat on your home screen</span>
+              <button
+                type="button"
+                onClick={() => void promptPWAInstall()}
+                className="min-h-[44px] -my-2 inline-flex items-center text-xs text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B] transition-colors"
+                data-testid="button-install-prompt"
+              >
+                Install
+              </button>
+              <button
+                type="button"
+                onClick={() => dismissPWAInstall()}
+                className="min-h-[44px] -my-2 inline-flex items-center text-xs text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616] transition-colors"
+                data-testid="button-install-not-now"
+              >
+                Not now
+              </button>
+            </>
+          ) : (
+            <>
+              <span>To install: tap Share, then Add to Home Screen</span>
+              <button
+                type="button"
+                onClick={() => dismissPWAInstall()}
+                className="min-h-[44px] -my-2 inline-flex items-center text-xs text-[#161616] underline underline-offset-4 hover:text-[#6B6B6B] transition-colors"
+                data-testid="button-install-got-it"
+              >
+                Got it
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       {error && (
         <div
