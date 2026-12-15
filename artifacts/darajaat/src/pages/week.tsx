@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import { AppHeader } from "@/components/app-header";
+import { DeviceFooter } from "@/components/device-footer";
 import { categoryPalette, getAppNow, useStore, type CategoryPaletteEntry } from "@/lib/store";
 import { getName, type AllahName } from "@/lib/names";
 import { cn } from "@/lib/utils";
@@ -157,9 +158,9 @@ export default function Week() {
             <p className="text-[11px] font-medium uppercase tracking-[0.12em] opacity-80">
               {summary.dateRange}
             </p>
-            <h1 className="mt-4 font-editorial text-4xl md:text-6xl font-semibold leading-[1.08] tracking-[-0.02em]">
+            <h2 className="mt-4 font-editorial text-4xl md:text-6xl font-semibold leading-[1.08] tracking-[-0.02em]">
               Your week with Darajaat
-            </h1>
+            </h2>
             <p className="mt-8 text-xs uppercase tracking-[0.1em] opacity-75">
               Tap or swipe to continue
             </p>
@@ -382,7 +383,7 @@ export default function Week() {
           <p className="font-editorial text-4xl md:text-6xl font-semibold leading-[1.12] tracking-[-0.02em]">
             May Allah accept it all.
           </p>
-          <div className="mt-10 flex flex-wrap items-center gap-6">
+          <div className="mt-10">
             <Link
               href="/barakah"
               onClick={(e) => e.stopPropagation()}
@@ -390,14 +391,6 @@ export default function Week() {
               data-testid="link-week-barakah"
             >
               Visit Barakah
-            </Link>
-            <Link
-              href="/"
-              onClick={(e) => e.stopPropagation()}
-              className="min-h-[44px] inline-flex items-center text-sm underline underline-offset-4 hover:opacity-80"
-              data-testid="link-week-board"
-            >
-              Board
             </Link>
           </div>
         </div>
@@ -435,23 +428,13 @@ export default function Week() {
 
   if (!summary.hasActivity || !currentCard) {
     return (
-      <div className="fixed inset-0 flex flex-col bg-white text-[#161616] overflow-hidden">
-        <div className="w-full h-[2px] bg-[#E5E5E5]" data-testid="status-week-progress" />
-        <div className="flex items-center justify-between px-4 md:px-8 py-3">
-          <Link
-            href="/"
-            className="min-w-[44px] min-h-[44px] -ml-2 inline-flex items-center justify-center text-[#161616] hover:text-[#6B6B6B] transition-colors"
-            aria-label="Back to board"
-            data-testid="link-exit-week"
-          >
-            <X className="w-5 h-5" strokeWidth={1.75} />
-          </Link>
-        </div>
-        <div
-          className="flex-1 flex items-center justify-center px-6 md:px-8"
+      <div className="max-w-5xl mx-auto px-4 md:px-8 bg-white min-h-dvh flex flex-col">
+        <AppHeader active="week" />
+        <main
+          className="flex-1 flex items-center py-12"
           data-testid="status-empty-week"
         >
-          <div className="max-w-md w-full py-8">
+          <div className="max-w-md w-full py-4">
             <p className="font-editorial text-2xl md:text-3xl font-medium text-[#161616] leading-snug">
               A quiet week so far. Begin whenever you&apos;re ready.
             </p>
@@ -463,87 +446,87 @@ export default function Week() {
               Begin dua session
             </Link>
           </div>
-        </div>
+        </main>
+        <DeviceFooter />
       </div>
     );
   }
 
   return (
-    <div
-      className="fixed inset-0 flex flex-col overflow-hidden transition-colors duration-300 select-none cursor-pointer"
-      style={{
-        backgroundColor: currentCard.palette.bg,
-        color: currentCard.palette.text,
-      }}
-      onClick={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        if (x < rect.width * 0.25 && safeIdx > 0) {
-          goPrev();
-        } else if (safeIdx < cards.length - 1) {
-          goNext();
-        }
-      }}
-      onTouchStart={(e) => {
-        touchStartX.current = e.touches[0]?.clientX ?? null;
-      }}
-      onTouchEnd={(e) => {
-        if (touchStartX.current === null) return;
-        const endX = e.changedTouches[0]?.clientX;
-        if (typeof endX === "number") {
-          const delta = endX - touchStartX.current;
-          if (delta < -40) goNext();
-          else if (delta > 40) goPrev();
-        }
-        touchStartX.current = null;
-      }}
-      data-testid="week-story"
-    >
-      {/* Segmented progress indicator at the top */}
-      <div className="w-full h-[2px] flex gap-1" data-testid="status-week-progress">
-        {cards.map((card, i) => (
-          <div
-            key={card.id}
-            className={cn(
-              "flex-1 h-full transition-opacity duration-300",
-              i <= safeIdx ? "opacity-90" : "opacity-25",
-            )}
-            style={{ backgroundColor: currentCard.palette.text }}
-          />
-        ))}
-      </div>
+    <div className="max-w-5xl mx-auto px-4 md:px-8 bg-white min-h-dvh flex flex-col">
+      <AppHeader active="week" />
 
-      {/* Minimal top bar */}
-      <div className="flex items-center justify-between px-4 md:px-8 py-3">
-        <Link
-          href="/"
-          onClick={(e) => e.stopPropagation()}
-          className="min-w-[44px] min-h-[44px] -ml-2 inline-flex items-center justify-center hover:opacity-75 transition-opacity"
-          aria-label="Exit week summary"
-          data-testid="link-exit-week"
+      <main className="mt-6 flex-1 flex flex-col">
+        <div
+          className="flex-1 flex flex-col rounded-[4px] overflow-hidden transition-colors duration-300 select-none cursor-pointer min-h-[420px] md:min-h-[480px]"
+          style={{
+            backgroundColor: currentCard.palette.bg,
+            color: currentCard.palette.text,
+          }}
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            if (x < rect.width * 0.25 && safeIdx > 0) {
+              goPrev();
+            } else if (safeIdx < cards.length - 1) {
+              goNext();
+            }
+          }}
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const endX = e.changedTouches[0]?.clientX;
+            if (typeof endX === "number") {
+              const delta = endX - touchStartX.current;
+              if (delta < -40) goNext();
+              else if (delta > 40) goPrev();
+            }
+            touchStartX.current = null;
+          }}
+          data-testid="week-story"
         >
-          <X className="w-5 h-5" strokeWidth={1.75} />
-        </Link>
-        <span className="text-xs tabular-nums opacity-80" data-testid="text-week-counter">
-          {safeIdx + 1} of {cards.length}
-        </span>
-      </div>
+          {/* Segmented progress indicator at the top */}
+          <div className="w-full h-[2px] flex gap-1" data-testid="status-week-progress">
+            {cards.map((card, i) => (
+              <div
+                key={card.id}
+                className={cn(
+                  "flex-1 h-full transition-opacity duration-300",
+                  i <= safeIdx ? "opacity-90" : "opacity-25",
+                )}
+                style={{ backgroundColor: currentCard.palette.text }}
+              />
+            ))}
+          </div>
 
-      {/* Full-screen card body */}
-      <div className="flex-1 flex items-center justify-center px-6 md:px-10 overflow-y-auto">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentCard.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-xl w-full py-8"
-          >
-            {currentCard.content}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+          {/* Card counter */}
+          <div className="flex items-center justify-end px-6 md:px-8 pt-4">
+            <span className="text-xs tabular-nums opacity-80" data-testid="text-week-counter">
+              {safeIdx + 1} of {cards.length}
+            </span>
+          </div>
+
+          {/* Card body */}
+          <div className="flex-1 flex items-center justify-center px-6 md:px-10 py-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentCard.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-xl w-full"
+              >
+                {currentCard.content}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </main>
+
+      <DeviceFooter />
     </div>
   );
 }

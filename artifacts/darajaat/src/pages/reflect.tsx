@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "lucide-react";
 import {
@@ -10,6 +9,7 @@ import {
   type Dua,
   type Reflection,
 } from "@/lib/store";
+import { AppHeader } from "@/components/app-header";
 import { ReflectionEditor } from "@/components/reflection-editor";
 import { DeviceFooter } from "@/components/device-footer";
 import { cn } from "@/lib/utils";
@@ -162,57 +162,27 @@ export default function Reflect() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 md:px-8 bg-white min-h-dvh">
-      <header className="pt-8 md:pt-12 pb-8 border-b border-[#E5E5E5]">
-        <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-6">
-          <Link
-            href="/"
-            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#6B6B6B] hover:text-[#161616]"
-            data-testid="link-back-home"
-          >
-            Board
-          </Link>
-          <Link
-            href="/barakah"
-            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#6B6B6B] hover:text-[#161616]"
-            data-testid="link-barakah"
-          >
-            Barakah
-          </Link>
-          <span
-            aria-current="page"
-            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#161616] underline underline-offset-4 decoration-2"
-          >
-            Reflect
-          </span>
-          <Link
-            href="/week"
-            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#6B6B6B] hover:text-[#161616]"
-            data-testid="link-week"
-          >
-            Week
-          </Link>
-        </nav>
+    <div className="max-w-5xl mx-auto px-4 md:px-8 bg-white min-h-dvh">
+      <AppHeader active="reflect" />
 
-        <div className="mt-6">
-          <h1 className="font-editorial text-[40px] md:text-[52px] font-semibold text-[#161616] leading-none tracking-[-0.02em]">
-            Reflect
-          </h1>
-          <p className="font-editorial italic text-base text-[#6B6B6B] mt-3 max-w-md leading-relaxed">
-            A dua and an effort travel together. Take a minute to look back and look ahead.
-          </p>
-          <button
-            type="button"
-            onClick={openNew}
-            className="mt-6 min-h-[44px] inline-flex items-center justify-center rounded-[4px] bg-[#161616] text-white px-5 py-3 text-xs font-medium uppercase tracking-[0.08em] hover:bg-[#2C2C2C] transition-colors"
-            data-testid="button-new-reflection"
-          >
-            New reflection
-          </button>
-        </div>
-      </header>
+      <section className="pt-6 pb-8 border-b border-[#E5E5E5] max-w-2xl">
+        <h2 className="font-editorial text-[32px] md:text-[42px] font-semibold text-[#161616] leading-none tracking-[-0.02em]">
+          Reflect
+        </h2>
+        <p className="font-editorial italic text-base text-[#6B6B6B] mt-3 max-w-md leading-relaxed">
+          A dua and an effort travel together. Take a minute to look back and look ahead.
+        </p>
+        <button
+          type="button"
+          onClick={openNew}
+          className="mt-6 min-h-[44px] inline-flex items-center justify-center rounded-[4px] bg-[#161616] text-white px-5 py-3 text-xs font-medium uppercase tracking-[0.08em] hover:bg-[#2C2C2C] transition-colors"
+          data-testid="button-new-reflection"
+        >
+          New reflection
+        </button>
+      </section>
 
-      <main className="mt-2">
+      <main className="mt-2 max-w-2xl">
         {sorted.length === 0 ? (
           <div className="py-16" data-testid="status-empty-reflect">
             <p className="font-editorial text-2xl font-medium text-[#161616]">

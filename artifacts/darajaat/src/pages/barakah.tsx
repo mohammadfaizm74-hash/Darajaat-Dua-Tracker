@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import { actions, categoryColor, useStore, type Dua } from "@/lib/store";
+import { AppHeader } from "@/components/app-header";
 import { DeviceFooter } from "@/components/device-footer";
 
 function formatAnsweredDate(dua: Dua): string {
@@ -149,57 +149,27 @@ export default function Barakah() {
     );
 
   return (
-    <div className="max-w-2xl mx-auto px-4 md:px-8 bg-white min-h-dvh">
-      <header className="pt-8 md:pt-12 pb-8 border-b border-[#E5E5E5]">
-        <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-6">
-          <Link
-            href="/"
-            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#6B6B6B] hover:text-[#161616]"
-            data-testid="link-back-home"
-          >
-            Board
-          </Link>
-          <span
-            aria-current="page"
-            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#161616] underline underline-offset-4 decoration-2"
-          >
+    <div className="max-w-5xl mx-auto px-4 md:px-8 bg-white min-h-dvh">
+      <AppHeader active="barakah" />
+
+      <section className="pt-6 pb-8 border-b border-[#E5E5E5] max-w-2xl">
+        <div className="flex items-baseline gap-3">
+          <h2 className="font-editorial text-[32px] md:text-[42px] font-semibold text-[#161616] leading-none tracking-[-0.02em]">
             Barakah
+          </h2>
+          <span className="font-arabic text-base md:text-xl text-[#6B6B6B]" dir="rtl">
+            الْحَمْدُ لِلَّهِ
           </span>
-          <Link
-            href="/reflect"
-            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#6B6B6B] hover:text-[#161616]"
-            data-testid="link-reflect"
-          >
-            Reflect
-          </Link>
-          <Link
-            href="/week"
-            className="min-h-[44px] inline-flex items-center text-xs font-medium uppercase tracking-[0.08em] text-[#6B6B6B] hover:text-[#161616]"
-            data-testid="link-week"
-          >
-            Week
-          </Link>
-        </nav>
-
-        <div className="mt-6">
-          <div className="flex items-baseline gap-3">
-            <h1 className="font-editorial text-[40px] md:text-[52px] font-semibold text-[#161616] leading-none tracking-[-0.02em]">
-              Barakah
-            </h1>
-            <span className="font-arabic text-xl md:text-2xl text-[#6B6B6B]" dir="rtl">
-              الْحَمْدُ لِلَّهِ
-            </span>
-          </div>
-          <p className="mt-4 text-xs font-medium uppercase tracking-[0.08em] text-[#161616]" data-testid="text-answered-count">
-            {answered.length} {answered.length === 1 ? "dua" : "duas"} answered
-          </p>
-          <p className="font-editorial italic text-base text-[#6B6B6B] mt-2 max-w-md leading-relaxed">
-            Every answer here was once a whisper. Return to this page when the waiting feels long.
-          </p>
         </div>
-      </header>
+        <p className="mt-4 text-xs font-medium uppercase tracking-[0.08em] text-[#161616]" data-testid="text-answered-count">
+          {answered.length} {answered.length === 1 ? "dua" : "duas"} answered
+        </p>
+        <p className="font-editorial italic text-base text-[#6B6B6B] mt-2 max-w-md leading-relaxed">
+          Every answer here was once a whisper. Return to this page when the waiting feels long.
+        </p>
+      </section>
 
-      <main className="mt-2">
+      <main className="mt-2 max-w-2xl">
         {answered.length === 0 ? (
           <div className="py-16" data-testid="status-empty-barakah">
             <p className="font-editorial text-2xl font-medium text-[#161616]">

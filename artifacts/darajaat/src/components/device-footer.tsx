@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import {
   actions,
+  DEFAULT_RAMADAN_START,
   exportDuasJson,
   parseImportJson,
   useStore,
@@ -12,10 +13,11 @@ import { InstallSheet } from "@/components/install-sheet";
 import { promptPWAInstall, usePWAInstall } from "@/lib/pwa-install";
 
 export function DeviceFooter() {
-  const { dayOffset } = useStore();
+  const { dayOffset, ramadanStart } = useStore();
   const { deferredPrompt, isStandalone, isInstalled } = usePWAInstall();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [installSheetOpen, setInstallSheetOpen] = useState(false);
+  const [editingRamadan, setEditingRamadan] = useState(false);
   const [pendingImport, setPendingImport] = useState<{
     fileName: string;
     result: ParseBackupResult;
@@ -41,7 +43,7 @@ export function DeviceFooter() {
 
   return (
     <footer
-      className="mt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 border-t border-[#E5E5E5] text-left"
+      className="mt-8 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-6 border-t border-[#E5E5E5] text-left"
       data-testid="text-footer-privacy"
     >
       <p className="text-xs font-medium uppercase tracking-[0.08em] text-[#161616]">
@@ -95,6 +97,14 @@ export function DeviceFooter() {
         </button>
         <button
           type="button"
+          onClick={() => setEditingRamadan((open) => !open)}
+          className="min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[#161616] transition-colors"
+          data-testid="button-edit-ramadan-date"
+        >
+          Edit date
+        </button>
+        <button
+          type="button"
           onClick={() => actions.openOnboarding()}
           className="min-h-[44px] inline-flex items-center underline underline-offset-4 hover:text-[#161616] transition-colors"
           data-testid="button-how-it-works"
@@ -118,6 +128,45 @@ export function DeviceFooter() {
           </button>
         )}
       </div>
+
+      {editingRamadan && (
+        <div className="mt-3 space-y-2 py-2 border-t border-[#E5E5E5] max-w-md">
+          <div className="flex flex-wrap items-center gap-3">
+            <label htmlFor="ramadan-start-input" className="text-xs text-[#6B6B6B]">
+              Ramadan start
+            </label>
+            <input
+              id="ramadan-start-input"
+              type="date"
+              value={ramadanStart}
+              onChange={(e) => actions.setRamadanStart(e.target.value)}
+              className="min-h-[44px] rounded-[4px] border border-[#D4D4D4] bg-white px-3 py-2 text-xs text-[#161616] outline-none focus:border-[#161616]"
+              data-testid="input-ramadan-start"
+            />
+            <button
+              type="button"
+              onClick={() => setEditingRamadan(false)}
+              className="min-h-[44px] px-2 text-xs font-medium text-[#161616] underline underline-offset-4"
+              data-testid="button-done-ramadan-date"
+            >
+              Done
+            </button>
+            {ramadanStart !== DEFAULT_RAMADAN_START && (
+              <button
+                type="button"
+                onClick={() => actions.resetRamadanStart()}
+                className="min-h-[44px] px-2 text-xs text-[#6B6B6B] underline underline-offset-4 hover:text-[#161616]"
+                data-testid="button-reset-ramadan-date"
+              >
+                Reset
+              </button>
+            )}
+          </div>
+          <p className="text-xs text-[#6B6B6B] leading-relaxed" data-testid="text-ramadan-moon-note">
+            Ramadan&apos;s start can differ by a day depending on moon sighting. Set the date to match your community.
+          </p>
+        </div>
+      )}
 
       <AnimatePresence>
         {pendingImport && (
