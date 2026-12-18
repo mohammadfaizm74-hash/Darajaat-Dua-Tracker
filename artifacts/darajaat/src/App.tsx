@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Onboarding } from '@/components/onboarding';
 import { actions, useStore } from '@/lib/store';
@@ -9,6 +9,17 @@ import Barakah from '@/pages/barakah';
 import Reflect from '@/pages/reflect';
 import Week from '@/pages/week';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+
+declare global {
+  interface Window {
+    __darajaatSplash?: {
+      startedAt: number;
+      isDone: () => boolean;
+      onDone: (cb: () => void) => void;
+      dismiss: () => void;
+    };
+  }
+}
 
 function Router() {
   return (
@@ -34,10 +45,31 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 }
 
 function AppShell() {
-  const { onboardingOpen } = useStore();
+  const { onboardingOpen, loading } = useStore();
   const [location, setLocation] = useLocation();
+  const [splashDone, setSplashDone] = useState(() => {
+    if (typeof window === 'undefined' || !window.__darajaatSplash) return true;
+    return window.__darajaatSplash.isDone();
+  });
+
+  useEffect(() => {
+    const splash = window.__darajaatSplash;
+    if (!splash) {
+      setSplashDone(true);
+      return;
+    }
+    splash.onDone(() => setSplashDone(true));
+  }, []);
+
+  useEffect(() => {
+    if (loading) return;
+    window.__darajaatSplash?.dismiss();
+  }, [loading]);
 
   if (onboardingOpen) {
+    if (!splashDone) {
+      return null;
+    }
     return (
       <Onboarding
         onComplete={() => {
